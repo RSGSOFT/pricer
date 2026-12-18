@@ -11,7 +11,7 @@ class SettingsStore
 {
     public const KEYS = [
         'host', 'port', 'database', 'username', 'password', 'charset',
-        'per_page', 'currency', 'price_decimals', 'clear_after',
+        'per_page', 'currency', 'price_decimals', 'clear_after', 'locale', 'theme',
     ];
 
     public static function path(): string

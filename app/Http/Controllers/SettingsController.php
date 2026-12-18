@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Services\Frontol\FrontolConnection;
 use App\Services\Frontol\SettingsStore;
+use App\Support\Appearance;
 use Illuminate\Http\Request;
 use Throwable;
 
@@ -49,23 +50,27 @@ class SettingsController extends Controller
             'currency' => 'nullable|string|max:20',
             'price_decimals' => 'required|integer|min:0|max:4',
             'clear_after' => 'required|integer|min:0|max:600',
+            'locale' => 'required|in:' . implode(',', array_keys(Appearance::LOCALES)),
+            'theme' => 'required|in:' . implode(',', array_keys(Appearance::THEMES)),
         ], [
-            'required' => '":attribute" maydoni to‘ldirilishi shart.',
-            'integer' => '":attribute" butun son bo‘lishi kerak.',
-            'min' => '":attribute" juda kichik.',
-            'max' => '":attribute" juda katta.',
-            'in' => '":attribute" qiymati noto‘g‘ri.',
+            'required' => __('ui.v_required'),
+            'integer' => __('ui.v_integer'),
+            'min' => __('ui.v_min'),
+            'max' => __('ui.v_max'),
+            'in' => __('ui.v_in'),
         ], [
-            'host' => 'Server (host)',
-            'port' => 'Port',
-            'database' => 'MAIN.GDB fayli yo‘li',
-            'username' => 'Foydalanuvchi',
-            'password' => 'Parol',
-            'charset' => 'Ulanish kodirovkasi',
-            'per_page' => 'Sahifadagi qatorlar',
-            'currency' => 'Valyuta',
-            'price_decimals' => 'Narxdagi kasr xonalari',
-            'clear_after' => 'Ekranni tozalash (soniya)',
+            'host' => __('ui.host'),
+            'port' => __('ui.port'),
+            'database' => __('ui.db_path'),
+            'username' => __('ui.username'),
+            'password' => __('ui.password'),
+            'charset' => __('ui.charset'),
+            'per_page' => __('ui.per_page'),
+            'currency' => __('ui.currency'),
+            'price_decimals' => __('ui.price_decimals'),
+            'clear_after' => __('ui.clear_after'),
+            'locale' => __('ui.language'),
+            'theme' => __('ui.theme'),
         ]);
 
         // Empty password field = keep the current one.
@@ -88,7 +93,7 @@ class SettingsController extends Controller
             $db = new FrontolConnection($values);
             $row = $db->selectOne('SELECT COUNT(*) AS CNT FROM SPRT WHERE ISWARE = 1 AND COALESCE(DELETED, 0) = 0');
 
-            return ['ok' => true, 'message' => 'Ulanish muvaffaqiyatli. Bazadagi tovarlar soni: ' . number_format((int) $row['cnt'], 0, '.', ' ') . '.'];
+            return ['ok' => true, 'message' => __('ui.test_ok', ['count' => number_format((int) $row['cnt'], 0, '.', ' ')])];
         } catch (Throwable $e) {
             return ['ok' => false, 'message' => $e->getMessage()];
         }

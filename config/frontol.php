@@ -31,6 +31,10 @@ return [
     // Seconds after which the checker screen clears itself (0 = never).
     'clear_after' => (int) env('FRONTOL_CLEAR_AFTER', 15),
 
+    // Display language (uz, kaa, ru, en, kk, tg, zh) and color theme, see App\Support\Appearance.
+    'locale' => env('FRONTOL_LOCALE', 'uz'),
+    'theme' => env('FRONTOL_THEME', 'ocean'),
+
     // Currency label shown next to prices.
     'currency' => env('FRONTOL_CURRENCY', "so'm"),
 

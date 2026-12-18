@@ -2,15 +2,15 @@
 <div class="checker" id="checker" data-clear-after="{{ $clearAfter }}" data-filled="{{ ($q !== '' || $item) ? 1 : 0 }}">
     <section class="hero">
         <div class="hero-inner">
-            <h1>Narxni bilish uchun skanerlang yoki kiriting</h1>
+            <h1>{{ __('ui.scan_title') }}</h1>
             <form class="search" method="get" action="{{ route('home') }}" wire:submit.prevent="search">
                 <span class="icon" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M7 5v14M11 5v14M14 5v14M18 5v14M21 5v14"/></svg>
                 </span>
-                <input type="text" name="q" id="q" wire:model.defer="q" placeholder="GTIN, nomi, kodi yoki narxi" autocomplete="off" autofocus>
-                <button type="submit">Tekshirish</button>
+                <input type="text" name="q" id="q" wire:model.defer="q" placeholder="{{ __('ui.search_placeholder') }}" autocomplete="off" autofocus>
+                <button type="submit">{{ __('ui.nav_check') }}</button>
             </form>
-            <div class="chips"><span>GTIN / shtrixkod</span><span>Nomi</span><span>Kodi</span><span>Artikul</span><span>Narxi</span></div>
+            <div class="chips"><span>{{ __('ui.chip_gtin') }}</span><span>{{ __('ui.chip_name') }}</span><span>{{ __('ui.chip_code') }}</span><span>{{ __('ui.chip_article') }}</span><span>{{ __('ui.chip_price') }}</span></div>
         </div>
     </section>
 
@@ -19,7 +19,7 @@
     <div class="layout {{ $hasList ? '' : 'single' }}" wire:loading.class="loading">
         @if($hasList)
             <aside class="panel">
-                <div class="results-head">{{ count($results) }}{{ count($results) >= 50 ? '+' : '' }} ta natija</div>
+                <div class="results-head">{{ __('ui.results_count', ['count' => count($results) . (count($results) >= 50 ? '+' : '')]) }}</div>
                 <div class="results">
                     @foreach($results as $r)
                         <a class="result {{ $item && (int) $item['id'] === (int) $r['id'] ? 'active' : '' }}"
@@ -27,7 +27,7 @@
                            wire:click.prevent="select({{ (int) $r['id'] }})" wire:key="r{{ $r['id'] }}">
                             <div>
                                 <div class="rn">{{ $r['name'] }}</div>
-                                <div class="rm">Kod {{ $r['code'] }}@if($r['mark']) · {{ $r['mark'] }}@endif · qoldiq {{ \App\Support\Price::qty($r['stock']) }}</div>
+                                <div class="rm">{{ __('ui.code_short') }} {{ $r['code'] }}@if($r['mark']) · {{ $r['mark'] }}@endif · {{ __('ui.stock_short') }} {{ \App\Support\Price::qty($r['stock']) }}</div>
                             </div>
                             <div class="rp">{{ \App\Support\Price::format($r['price']) }}</div>
                         </a>
@@ -39,9 +39,9 @@
         <div class="panel">
             @if($error)
                 <div class="empty err">
-                    <div class="big">Frontol bazasini o'qib bo'lmadi</div>
+                    <div class="big">{{ __('ui.db_error_title') }}</div>
                     <p><code>{{ $error }}</code></p>
-                    Baza yo'li, foydalanuvchi va parolni <a href="{{ route('settings.edit') }}">Sozlamalar</a> sahifasida tekshiring.
+                    {{ __('ui.db_error_hint') }} <a href="{{ route('settings.edit') }}">{{ __('ui.nav_settings') }}</a>
                 </div>
             @elseif($item)
                 @php
@@ -56,49 +56,49 @@
                     }
                 @endphp
                 <div class="card">
-                    <div class="group">{{ $item['group_name'] ?: 'Guruhsiz' }}</div>
+                    <div class="group">{{ $item['group_name'] ?: __('ui.no_group') }}</div>
                     <div class="name">{{ $item['name'] }}</div>
                     @if(!empty($item['scanned_variant']))
-                        <div class="group" style="margin:-14px 0 18px">Variant: <b>{{ $item['scanned_variant'] }}</b></div>
+                        <div class="group" style="margin:-14px 0 18px">{{ __('ui.variant') }}: <b>{{ $item['scanned_variant'] }}</b></div>
                     @endif
 
                     <div class="tiles">
                         <div class="tile price">
-                            <div class="label">Narxi</div>
+                            <div class="label">{{ __('ui.price') }}</div>
                             <div class="value"><span class="num">{{ \App\Support\Price::format($item['price']) }}</span>
-                                <span class="unit">{{ \App\Support\Price::currency() }}{{ $weighted ? ' / kg' : '' }}</span></div>
+                                <span class="unit">{{ \App\Support\Price::currency() }}{{ $weighted ? ' / ' . __('ui.unit_kg') : '' }}</span></div>
                             @if(($item['scanned_factor'] ?? 1) != 1)
-                                <div class="sub">{{ \App\Support\Price::qty($item['scanned_factor']) }} donali qadoq:
+                                <div class="sub">{{ __('ui.pack_of', ['n' => \App\Support\Price::qty($item['scanned_factor'])]) }}
                                     {{ \App\Support\Price::format($item['price'] * $item['scanned_factor']) }}</div>
                             @endif
                         </div>
                         <div class="tile stock {{ $stock > 0 ? '' : 'out' }}">
-                            <div class="label">Qoldiq</div>
-                            <div class="value">{{ \App\Support\Price::qty($stock) }} <span class="unit">{{ $weighted ? 'kg' : 'dona' }}</span></div>
-                            <div class="sub">{{ $stock > 0 ? 'Mavjud' : 'Qolmagan' }}</div>
+                            <div class="label">{{ __('ui.stock') }}</div>
+                            <div class="value">{{ \App\Support\Price::qty($stock) }} <span class="unit">{{ $weighted ? __('ui.unit_kg') : __('ui.unit_pcs') }}</span></div>
+                            <div class="sub">{{ $stock > 0 ? __('ui.in_stock') : __('ui.out_of_stock') }}</div>
                         </div>
                     </div>
 
                     <div class="facts">
-                        <div class="fact"><div class="label">Kodi</div><div class="value">{{ $item['code'] }}</div></div>
-                        <div class="fact"><div class="label">Artikul</div><div class="value">{{ $item['mark'] ?: '—' }}</div></div>
-                        <div class="fact"><div class="label">Minimal narx</div><div class="value">{{ \App\Support\Price::format($item['minprice']) }}</div></div>
+                        <div class="fact"><div class="label">{{ __('ui.code') }}</div><div class="value">{{ $item['code'] }}</div></div>
+                        <div class="fact"><div class="label">{{ __('ui.article') }}</div><div class="value">{{ $item['mark'] ?: '—' }}</div></div>
+                        <div class="fact"><div class="label">{{ __('ui.min_price') }}</div><div class="value">{{ \App\Support\Price::format($item['minprice']) }}</div></div>
                     </div>
 
                     <div class="scroll">
-                        <div class="section-title">GTIN / shtrixkodlar</div>
+                        <div class="section-title">{{ __('ui.barcodes') }}</div>
                         <div class="gtins" style="margin-bottom:22px">
                             @forelse($item['barcodes'] as $bc)
                                 <span class="gtin {{ $bc === $q ? 'hit' : '' }}">{{ $bc }}</span>
                             @empty
-                                <span class="muted">Shtrixkod yo'q</span>
+                                <span class="muted">{{ __('ui.no_barcodes') }}</span>
                             @endforelse
                         </div>
 
                         @if($variants)
-                            <div class="section-title">Variantlar</div>
+                            <div class="section-title">{{ __('ui.variants') }}</div>
                             <table style="margin-bottom:22px">
-                                <thead><tr><th>Variant</th><th class="num">Narxi</th><th class="num">Qoldiq</th></tr></thead>
+                                <thead><tr><th>{{ __('ui.variant') }}</th><th class="num">{{ __('ui.price') }}</th><th class="num">{{ __('ui.stock') }}</th></tr></thead>
                                 <tbody>
                                 @foreach($variants as $v)
                                     <tr>
@@ -112,9 +112,9 @@
                         @endif
 
                         @if($scheduled)
-                            <div class="section-title">Rejalashtirilgan narx o'zgarishlari</div>
+                            <div class="section-title">{{ __('ui.scheduled') }}</div>
                             <table>
-                                <thead><tr><th>Sanadan</th><th>Variant</th><th class="num">Yangi narx</th></tr></thead>
+                                <thead><tr><th>{{ __('ui.from_date') }}</th><th>{{ __('ui.variant') }}</th><th class="num">{{ __('ui.new_price') }}</th></tr></thead>
                                 <tbody>
                                 @foreach($scheduled as $h)
                                     <tr>
@@ -130,18 +130,18 @@
                 </div>
             @elseif($q !== '' && !$results)
                 <div class="empty">
-                    <div class="big">Hech narsa topilmadi</div>
-                    <b>{{ $q }}</b> bo'yicha GTIN, nomi, kodi, artikuli yoki narxi mos keladigan tovar yo'q.
+                    <div class="big">{{ __('ui.not_found') }}</div>
+                    {{ __('ui.not_found_text', ['q' => $q]) }}
                 </div>
             @elseif($hasList)
                 <div class="empty">
-                    <div class="big">{{ count($results) }} ta tovar topildi</div>
-                    Ro'yxatdan birini tanlang.
+                    <div class="big">{{ __('ui.found_n', ['count' => count($results)]) }}</div>
+                    {{ __('ui.pick_one') }}
                 </div>
             @else
                 <div class="empty">
-                    <div class="big">Skanerlashga tayyor</div>
-                    Shtrixkodni skanerlang yoki yuqoriga GTIN, nom, kod yoki narxni kiriting.
+                    <div class="big">{{ __('ui.ready') }}</div>
+                    {{ __('ui.ready_text') }}
                 </div>
             @endif
         </div>

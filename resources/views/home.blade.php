@@ -1,19 +1,19 @@
 @extends('layouts.app')
 
-@section('title', 'Narx tekshirgich')
+@section('title', __('ui.app_name'))
 
 @push('head')
 <style>
     /* Tuned for POS screens: 10" (1024x768, 1280x800) and 15" (1024x768, 1366x768, 1920x1080), touch. */
-    .hero { background: linear-gradient(135deg, #1e3a8a, #2563eb); padding: 16px 16px 18px; }
+    .hero { background: linear-gradient(135deg, var(--hero1), var(--hero2)); padding: 16px 16px 18px; }
     .hero-inner, .layout { max-width: 1600px; margin: 0 auto; }
-    .hero h1 { color: #fff; font-size: 17px; font-weight: 600; margin: 0 0 10px; opacity: .95; }
-    .search { display: flex; background: #fff; border-radius: 14px; box-shadow: 0 10px 30px rgba(15, 23, 42, .25); overflow: hidden; min-height: 60px; }
+    .hero h1 { color: #ffffff; font-size: 17px; font-weight: 600; margin: 0 0 10px; opacity: .95; }
+    .search { display: flex; background: var(--input); border-radius: 14px; box-shadow: 0 10px 30px rgba(15, 23, 42, .25); overflow: hidden; min-height: 60px; }
     .search .icon { display: flex; align-items: center; padding: 0 6px 0 18px; color: var(--muted); }
-    .search input { flex: 1; border: 0 !important; font-size: 24px; padding: 12px; outline: none; min-width: 0; border-radius: 0; }
+    .search input { background: transparent; color: var(--text); flex: 1; border: 0 !important; font-size: 24px; padding: 12px; outline: none; min-width: 0; border-radius: 0; }
     .search button { border-radius: 0; padding: 0 32px; font-size: 18px; min-width: 140px; }
     .chips { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; }
-    .chips span { color: #dbeafe; background: rgba(255, 255, 255, .12); padding: 3px 10px; border-radius: 999px; font-size: 12px; }
+    .chips span { color: rgba(255,255,255,.85); background: rgba(255, 255, 255, .12); padding: 3px 10px; border-radius: 999px; font-size: 12px; }
     @media (max-height: 820px) { .hero h1, .chips { display: none; } .hero { padding: 12px 14px; } }
 
     /* The page is exactly one screen high and never scrolls; long lists scroll inside their own box. */
@@ -31,7 +31,7 @@
     .results { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
     .scroll { flex: 1; min-height: 0; overflow: auto; -webkit-overflow-scrolling: touch; }
     .result { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; min-height: 56px; border-bottom: 1px solid var(--line); color: var(--text); }
-    .result:hover { background: #f8fafc; text-decoration: none; }
+    .result:hover { background: var(--soft); text-decoration: none; }
     .result.active { background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent); }
     .result .rn { font-weight: 500; line-height: 1.3; }
     .result .rm { font-size: 12px; color: var(--muted); }
@@ -50,18 +50,18 @@
     .tile .sub { font-size: 14px; opacity: .9; }
 
     /* The price is the hero of the screen. Sized by width and height so it fits 1024x768 without scrolling. */
-    .tile.price { background: linear-gradient(135deg, #1d4ed8, #2563eb); color: #fff; padding: clamp(14px, 2.2vh, 26px) clamp(18px, 2.5vw, 34px); box-shadow: 0 12px 30px rgba(37, 99, 235, .3); }
+    .tile.price { background: linear-gradient(135deg, var(--price1), var(--price2)); color: var(--price-text); padding: clamp(14px, 2.2vh, 26px) clamp(18px, 2.5vw, 34px); box-shadow: 0 12px 30px rgba(0, 0, 0, .18); }
     .tile.price .label { font-size: clamp(13px, 1.4vw, 17px); }
     .tile.price .value { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .25em; margin-top: 2px; }
     .tile.price .num { font-size: clamp(56px, min(9vw, 15vh), 150px); letter-spacing: -.02em; white-space: nowrap; }
     .tile.price .unit { font-size: clamp(22px, min(2.8vw, 4.5vh), 44px); }
     .tile.price .sub { font-size: clamp(15px, 1.6vw, 20px); margin-top: 4px; }
 
-    .tile.stock { background: #ecfdf5; color: #065f46; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .tile.stock { background: var(--ok-bg); color: var(--ok); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
     .tile.stock .value { font-size: clamp(24px, min(3vw, 5vh), 40px); }
     .tile.stock .unit { font-size: 18px; }
     .tile.stock .sub { margin-left: auto; font-size: 16px; font-weight: 600; }
-    .tile.stock.out { background: #fef2f2; color: #991b1b; }
+    .tile.stock.out { background: var(--bad-bg); color: var(--bad); }
 
     .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
     @media (max-width: 560px) { .facts { grid-template-columns: 1fr; } }
@@ -69,7 +69,7 @@
     .fact .label { font-size: 12px; color: var(--muted); }
     .fact .value { font-size: clamp(16px, 1.6vw, 20px); font-weight: 600; font-variant-numeric: tabular-nums; word-break: break-all; }
     .gtins { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-    .gtin { font-family: ui-monospace, Consolas, monospace; font-size: 16px; padding: 5px 10px; border-radius: 8px; background: #f1f5f9; border: 1px solid var(--line); }
+    .gtin { font-family: ui-monospace, Consolas, monospace; font-size: 16px; padding: 5px 10px; border-radius: 8px; background: var(--soft); border: 1px solid var(--line); }
     .gtin.hit { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
     .section-title { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin: 0 0 6px; }
 
@@ -87,7 +87,7 @@
     .layout.loading { opacity: .6; transition: opacity .15s .15s; }
     /* Thin bar under the search box that runs down until the screen clears itself. */
     .timer { flex: none; height: 4px; background: transparent; }
-    .timer-bar { height: 100%; width: 0; background: #f59e0b; }
+    .timer-bar { height: 100%; width: 0; background: var(--price2); }
     .timer-bar.run { animation: drain linear forwards; }
     @keyframes drain { from { width: 100%; } to { width: 0; } }
 </style>

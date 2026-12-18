@@ -4,28 +4,28 @@
 <main>
     <div class="panel">
         <form class="filters" method="get" action="{{ route('prices.index') }}">
-            <input type="text" name="q" value="{{ $search }}" placeholder="Nomi, artikul, kod yoki shtrixkod" autofocus>
+            <input type="text" name="q" value="{{ $search }}" placeholder="{{ __('ui.list_placeholder') }}" autofocus>
             <select name="group">
-                <option value="">Barcha guruhlar</option>
+                <option value="">{{ __('ui.all_groups') }}</option>
                 @foreach($groups as $g)
                     <option value="{{ $g['id'] }}" @if($groupId == $g['id']) selected @endif>
                         {{ str_repeat('— ', max(0, (int) $g['hierlevel'] - 1)) }}{{ $g['name'] }}
                     </option>
                 @endforeach
             </select>
-            <button type="submit">Qidirish</button>
+            <button type="submit">{{ __('ui.search') }}</button>
         </form>
 
         <table>
             <thead>
             <tr>
-                <th>Kodi</th>
-                <th>Nomi</th>
-                <th>Artikul</th>
-                <th>Shtrixkodlar</th>
-                <th>Guruh</th>
-                <th class="num">Narxi, {{ \App\Support\Price::currency() }}</th>
-                <th class="num">Keyingi o'zgarish</th>
+                <th>{{ __('ui.code') }}</th>
+                <th>{{ __('ui.name') }}</th>
+                <th>{{ __('ui.article') }}</th>
+                <th>{{ __('ui.barcodes') }}</th>
+                <th>{{ __('ui.group') }}</th>
+                <th class="num">{{ __('ui.price') }}, {{ \App\Support\Price::currency() }}</th>
+                <th class="num">{{ __('ui.next_change') }}</th>
             </tr>
             </thead>
             <tbody>
@@ -48,13 +48,13 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="7" class="muted" style="padding:24px; text-align:center">Tovar topilmadi.</td></tr>
+                <tr><td colspan="7" class="muted" style="padding:24px; text-align:center">{{ __('ui.no_items') }}</td></tr>
             @endforelse
             </tbody>
         </table>
 
         <div class="summary">
-            <span>{{ number_format($wares->total(), 0, '.', ' ') }} ta tovar</span>
+            <span>{{ __('ui.items_total', ['count' => number_format($wares->total(), 0, '.', ' ')]) }}</span>
             {{ $wares->onEachSide(1)->links('prices.pagination') }}
         </div>
     </div>

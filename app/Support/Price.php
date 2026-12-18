@@ -40,7 +40,7 @@ class Price
         }
 
         if (strpos((string) $value, '1899-12-30') === 0) {
-            return 'asosiy narx';
+            return __('ui.base_price');
         }
 
         try {

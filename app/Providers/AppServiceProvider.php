@@ -29,5 +29,8 @@ class AppServiceProvider extends ServiceProvider
     {
         // Values saved on /settings override FRONTOL_* from .env.
         SettingsStore::applyToConfig();
+
+        // Display language chosen on /settings.
+        $this->app->setLocale(\App\Support\Appearance::locale());
     }
 }
