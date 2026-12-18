@@ -48,6 +48,7 @@ class SettingsController extends Controller
             'per_page' => 'required|integer|min:10|max:500',
             'currency' => 'nullable|string|max:20',
             'price_decimals' => 'required|integer|min:0|max:4',
+            'clear_after' => 'required|integer|min:0|max:600',
         ], [
             'required' => '":attribute" maydoni to‘ldirilishi shart.',
             'integer' => '":attribute" butun son bo‘lishi kerak.',
@@ -64,6 +65,7 @@ class SettingsController extends Controller
             'per_page' => 'Sahifadagi qatorlar',
             'currency' => 'Valyuta',
             'price_decimals' => 'Narxdagi kasr xonalari',
+            'clear_after' => 'Ekranni tozalash (soniya)',
         ]);
 
         // Empty password field = keep the current one.
@@ -75,6 +77,7 @@ class SettingsController extends Controller
         $data['port'] = (int) $data['port'];
         $data['per_page'] = (int) $data['per_page'];
         $data['price_decimals'] = (int) $data['price_decimals'];
+        $data['clear_after'] = (int) $data['clear_after'];
 
         return $data;
     }

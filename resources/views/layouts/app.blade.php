@@ -65,5 +65,6 @@
 </header>
 @endunless
 @yield('content')
+@stack('scripts')
 </body>
 </html>

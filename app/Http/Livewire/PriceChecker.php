@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Http\Livewire;
+
+use App\Services\Frontol\PriceRepository;
+use Livewire\Component;
+use Throwable;
+
+/**
+ * Retail price checker. A scan or search updates the result without reloading
+ * the page; the screen clears itself after config('frontol.clear_after') seconds.
+ */
+class PriceChecker extends Component
+{
+    /** Search text: GTIN/barcode, name, code, article or price. */
+    public $q = '';
+
+    /** Ware chosen from the result list. */
+    public $ware = 0;
+
+    /** Keeps ?q=…&id=… in the address bar, so links from other pages still work. */
+    protected $queryString = [
+        'q' => ['except' => ''],
+        'ware' => ['except' => 0, 'as' => 'id'],
+    ];
+
+    /** Direct link by barcode: /?gtin=4780000000017 opens that item. */
+    public function mount()
+    {
+        $gtin = trim((string) request()->query('gtin', ''));
+        if ($gtin !== '') {
+            $this->q = $gtin;
+            $this->ware = 0;
+        }
+    }
+
+    public function search()
+    {
+        $this->q = trim((string) $this->q);
+        $this->ware = 0;
+    }
+
+    public function select($id)
+    {
+        $this->ware = (int) $id;
+    }
+
+    public function clear()
+    {
+        $this->q = '';
+        $this->ware = 0;
+    }
+
+    public function render()
+    {
+        $q = trim((string) $this->q);
+        $id = (int) $this->ware;
+        $results = [];
+        $item = null;
+        $error = null;
+
+        try {
+            $prices = app(PriceRepository::class);
+
+            if ($q !== '') {
+                $results = $prices->search($q);
+            }
+
+            if ($id) {
+                $item = $prices->find($id);
+            } elseif ($q !== '') {
+                // Exact barcode / code / article wins (keeps the scanned variant's price).
+                $item = $prices->findByBarcode($q);
+                if (!$item && count($results) === 1) {
+                    $item = $prices->find((int) $results[0]['id']);
+                }
+            }
+        } catch (Throwable $e) {
+            report($e);
+            $error = $e->getMessage();
+        }
+
+        return view('livewire.price-checker', [
+            'q' => $q,
+            'results' => $results,
+            'item' => $item,
+            'error' => $error,
+            'clearAfter' => (int) config('frontol.clear_after', 15),
+        ]);
+    }
+}

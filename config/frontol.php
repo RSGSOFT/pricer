@@ -28,6 +28,9 @@ return [
     // Rows per page on the price list.
     'per_page' => (int) env('FRONTOL_PER_PAGE', 50),
 
+    // Seconds after which the checker screen clears itself (0 = never).
+    'clear_after' => (int) env('FRONTOL_CLEAR_AFTER', 15),
+
     // Currency label shown next to prices.
     'currency' => env('FRONTOL_CURRENCY', "so'm"),
 

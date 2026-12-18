@@ -72,6 +72,9 @@
 
             <label for="per_page">Sahifadagi qatorlar</label>
             <input type="number" id="per_page" name="per_page" min="10" max="500" value="{{ old('per_page', $settings['per_page']) }}">
+
+            <label for="clear_after">Ekranni tozalash, soniya (0 = tozalamaslik)</label>
+            <input type="number" id="clear_after" name="clear_after" min="0" max="600" value="{{ old('clear_after', $settings['clear_after'] ?? 15) }}">
         </div>
 
         <div class="actions">

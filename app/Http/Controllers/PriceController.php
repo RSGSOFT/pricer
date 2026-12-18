@@ -18,35 +18,13 @@ class PriceController extends Controller
     }
 
     /**
-     * Home: retail price checker. One field searches by GTIN/barcode, name,
-     * code, article or price; the info block shows the chosen item.
+     * Home: retail price checker. The page is a Livewire component
+     * (App\Http\Livewire\PriceChecker), so scans update without a reload.
+     * Accepts ?q=…, ?id=… and ?gtin=… for direct links.
      */
-    public function home(Request $request)
+    public function home()
     {
-        $q = trim((string) $request->query('q', ''));
-        $id = (int) $request->query('id', 0);
-        $results = [];
-        $item = null;
-
-        try {
-            if ($q !== '') {
-                $results = $this->prices->search($q);
-            }
-
-            if ($id) {
-                $item = $this->prices->find($id);
-            } elseif ($q !== '') {
-                // Exact barcode / code / article wins (keeps the scanned variant's price).
-                $item = $this->prices->findByBarcode($q);
-                if (!$item && count($results) === 1) {
-                    $item = $this->prices->find((int) $results[0]['id']);
-                }
-            }
-        } catch (Throwable $e) {
-            return $this->dbError($e);
-        }
-
-        return view('home', compact('q', 'results', 'item'));
+        return view('home');
     }
 
     /** Full price list with paging (secondary page). */
