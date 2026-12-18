@@ -48,6 +48,9 @@
         .kv { padding: 14px; }
         .kv div { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed var(--line); }
         .kv div:last-child { border-bottom: 0; }
+        .fs-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 6px 14px; background: var(--accent-soft); color: var(--accent); }
+        .fs-btn .fs-out, .fs-on .fs-btn .fs-in { display: none; }
+        .fs-on .fs-btn .fs-out { display: inline; }
     </style>
     @stack('head')
 </head>
@@ -61,10 +64,37 @@
             <a href="{{ route('prices.index') }}" class="{{ request()->routeIs('prices.*') ? 'active' : '' }}">Barcha narxlar</a>
             <a href="{{ route('settings.edit') }}" class="{{ request()->routeIs('settings.*') ? 'active' : '' }}">Sozlamalar</a>
         </nav>
+        <button type="button" class="fs-btn" id="fs-btn" title="To'liq ekran (F11)">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+            <span id="fs-label">To'liq ekran</span>
+        </button>
     </div>
 </header>
 @endunless
 @yield('content')
 @stack('scripts')
+<script>
+    // Full-screen toggle (for when the browser is not started in kiosk mode).
+    (function () {
+        var btn = document.getElementById('fs-btn'), label = document.getElementById('fs-label');
+        if (!btn) { return; }
+        var de = document.documentElement;
+        var req = de.requestFullscreen || de.webkitRequestFullscreen;
+        if (!req) { btn.style.display = 'none'; return; }
+        function isFull() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+        function sync() {
+            document.body.classList.toggle('fs-on', isFull());
+            label.textContent = isFull() ? 'Chiqish' : 'To\'liq ekran';
+        }
+        btn.addEventListener('click', function () {
+            if (isFull()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+            else { var p = req.call(de); if (p && p.catch) { p.catch(function () {}); } }
+            var q = document.getElementById('q'); if (q) { q.focus(); }
+        });
+        document.addEventListener('fullscreenchange', sync);
+        document.addEventListener('webkitfullscreenchange', sync);
+        sync();
+    })();
+</script>
 </body>
 </html>
