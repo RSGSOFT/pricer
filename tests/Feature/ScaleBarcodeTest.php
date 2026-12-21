@@ -115,6 +115,23 @@ class ScaleBarcodeTest extends TestCase
         }
     }
 
+    public function test_barcode_match_skips_the_slow_search()
+    {
+        foreach (['2200123005254' => false, '4780000000017' => true] as $scan => $searches) {
+            $this->fakeDb('00123');
+            $sql = '';
+            app(FrontolConnection::class)->onSelect = function ($query) use (&$sql) {
+                $sql .= $query;
+            };
+
+            Livewire::test(PriceChecker::class)->call('search', (string) $scan);
+
+            $this->assertSame($searches, strpos($sql, 's.NAME CONTAINING') !== false);
+            // 13 digits are never compared with prices.
+            $this->assertStringNotContainsString('DOUBLE PRECISION', $sql);
+        }
+    }
+
     public function test_minimum_price_is_off_by_default_and_optional()
     {
         $this->assertFalse((require config_path('frontol.php'))['show_min_price']);

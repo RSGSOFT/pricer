@@ -89,12 +89,12 @@ class PriceRepository
             return [];
         }
 
-        $or = [
-            'EXISTS (SELECT 1 FROM BARCODE b WHERE b.WAREID = s.ID AND b.BARCODE = ? AND COALESCE(b.DELETED, 0) = 0)',
-            's.MARK = ?',
-            's.NAME CONTAINING ?',
-        ];
-        $bindings = [$query, $query, $query];
+        $or = ['s.MARK = ?', 's.NAME CONTAINING ?'];
+        $bindings = [$query, $query];
+
+        if ($ids = $this->wareIdsByBarcode([$query])) {
+            $or[] = 's.ID IN (' . implode(',', $ids) . ')';
+        }
 
         if (ctype_digit($query) && strlen($query) <= 9) {
             $or[] = 's.CODE = ?';
@@ -102,7 +102,8 @@ class PriceRepository
         }
 
         $asPrice = str_replace([' ', ','], ['', '.'], $query);
-        if (is_numeric($asPrice)) {
+        // Slow: works out the current price of every ware. Longer numbers are barcodes, not prices.
+        if (is_numeric($asPrice) && strlen($asPrice) <= 10) {
             // PDO has no decimal type: send text and let Firebird convert it.
             $or[] = self::CURRENT_PRICE_SQL . ' = CAST(CAST(? AS VARCHAR(40)) AS DOUBLE PRECISION)';
             $bindings[] = $asPrice;
@@ -199,14 +200,12 @@ class PriceRepository
 
         $ware = $this->attachBarcodes([$ware])[0];
         $ware['variants'] = $this->variants($id);
-        $ware['price_lists'] = $this->priceLists($id);
 
         return $ware;
     }
 
     /**
-     * Look a ware up by scanned barcode (or code / article as a fallback)
-     * and return it with the price for the matching aspect variant.
+     * Look a ware up by scanned barcode and return it with the price for the matching aspect variant.
      * A scale label or DataMatrix code that is not stored as is, is looked up
      * by the GTIN inside it.
      */
@@ -217,9 +216,7 @@ class PriceRepository
             return null;
         }
 
-        $match = DataMatrix::isLong($barcode)
-            ? null
-            : $this->matchBarcode($barcode) ?? $this->findByCodeOrArticle($barcode);
+        $match = DataMatrix::isLong($barcode) ? null : $this->matchBarcode($barcode);
 
         if (!$match) {
             // Barcodes only: a scale label's 5 digits could equal another item's code.
@@ -283,7 +280,32 @@ class PriceRepository
         );
     }
 
-    private function findByCodeOrArticle(string $value): ?array
+    /** The ware whose code or article is exactly this text. */
+    public function findByCode(string $value): ?array
+    {
+        $value = trim($value);
+        $match = $value === '' || DataMatrix::isLong($value) ? null : $this->matchCodeOrArticle($value);
+
+        return $match ? $this->find((int) $match['wareid']) : null;
+    }
+
+    /** Uses the index on BARCODE, unlike a condition inside a query over all wares. */
+    private function wareIdsByBarcode(array $barcodes): array
+    {
+        $ids = [];
+        foreach ($barcodes as $barcode) {
+            foreach ($this->db->select(
+                'SELECT FIRST 100 b.WAREID FROM BARCODE b WHERE b.BARCODE = ? AND COALESCE(b.DELETED, 0) = 0',
+                [$barcode]
+            ) as $row) {
+                $ids[] = (int) $row['wareid'];
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+
+    private function matchCodeOrArticle(string $value): ?array
     {
         if (ctype_digit($value) && strlen($value) <= 9) {
             $row = $this->db->selectOne(
@@ -335,10 +357,8 @@ class PriceRepository
             'SELECT pd.REMAINID, pd.PRICE, pd.ACTDATETIME,
                 CASE WHEN pd.ACTDATETIME <= CURRENT_TIMESTAMP THEN 1 ELSE 0 END AS IN_EFFECT
              FROM PRICEDATA pd
-             JOIN REMAIN r ON r.ID = pd.REMAINID
-             WHERE r.WAREID = ? AND COALESCE(r.DELETED, 0) = 0
-             ORDER BY pd.ACTDATETIME DESC',
-            [$wareId]
+             WHERE pd.REMAINID IN (' . implode(',', array_map('intval', array_column($remains, 'id'))) . ')
+             ORDER BY pd.ACTDATETIME DESC'
         );
 
         $byRemain = [];
@@ -383,23 +403,6 @@ class PriceRepository
         return $variants;
     }
 
-    /** Prices from price lists (PRICELIST + PRICEKIND). */
-    private function priceLists(int $wareId): array
-    {
-        return $this->db->select(
-            'SELECT pk.CODE, pk.NAME, pl.PRICE,
-                a1.NAME AS A1, a2.NAME AS A2, a3.NAME AS A3
-             FROM PRICELIST pl
-             JOIN PRICEKIND pk ON pk.ID = pl.PRICEKINDID
-             LEFT JOIN ASPVALUE a1 ON a1.ID = pl.ASPECTVALUE1ID
-             LEFT JOIN ASPVALUE a2 ON a2.ID = pl.ASPECTVALUE2ID
-             LEFT JOIN ASPVALUE a3 ON a3.ID = pl.ASPECTVALUE3ID
-             WHERE pl.WAREID = ? AND COALESCE(pl.DELETED, 0) = 0 AND COALESCE(pk.DELETED, 0) = 0
-             ORDER BY pk.CODE',
-            [$wareId]
-        );
-    }
-
     private function buildFilters(?string $search, ?int $groupId): array
     {
         $where = ['s.ISWARE = 1', 'COALESCE(s.DELETED, 0) = 0'];
@@ -412,12 +415,13 @@ class PriceRepository
 
         $search = trim((string) $search);
         if ($search !== '') {
-            $hasBarcode = 'EXISTS (SELECT 1 FROM BARCODE b WHERE b.WAREID = s.ID AND b.BARCODE = ? AND COALESCE(b.DELETED, 0) = 0)';
             $or = [];
+            $barcodes = $this->embeddedGtins($search);
 
             if (!DataMatrix::isLong($search)) {
-                $or = ['s.NAME CONTAINING ?', 's.MARK CONTAINING ?', $hasBarcode];
-                array_push($bindings, $search, $search, $search);
+                $or = ['s.NAME CONTAINING ?', 's.MARK CONTAINING ?'];
+                array_push($bindings, $search, $search);
+                $barcodes[] = $search;
             }
 
             if (ctype_digit($search) && strlen($search) <= 9) {
@@ -425,12 +429,11 @@ class PriceRepository
                 $bindings[] = (int) $search;
             }
 
-            foreach ($this->embeddedGtins($search) as $gtin) {
-                $or[] = $hasBarcode;
-                $bindings[] = $gtin;
+            if ($ids = $this->wareIdsByBarcode($barcodes)) {
+                $or[] = 's.ID IN (' . implode(',', $ids) . ')';
             }
 
-            $where[] = '(' . implode(' OR ', $or) . ')';
+            $where[] = $or ? '(' . implode(' OR ', $or) . ')' : '1 = 0';
         }
 
         return [implode(' AND ', $where), $bindings];

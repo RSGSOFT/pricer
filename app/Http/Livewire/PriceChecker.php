@@ -62,15 +62,17 @@ class PriceChecker extends Component
         try {
             $prices = app(PriceRepository::class);
 
-            if ($q !== '') {
-                $results = $prices->search($q);
-            }
-
             if ($id) {
                 $item = $prices->find($id);
             } elseif ($q !== '') {
-                // Exact barcode / code / article wins (keeps the scanned variant's price).
+                // A scanned barcode opens its item at once (with the scanned variant's price).
                 $item = $prices->findByBarcode($q);
+            }
+
+            // The search goes through all items, so it is skipped when a barcode matched.
+            if ($q !== '' && ($id || !$item)) {
+                $results = $prices->search($q);
+                $item = $item ?? $prices->findByCode($q);
                 if (!$item && count($results) === 1) {
                     $item = $prices->find((int) $results[0]['id']);
                 }
