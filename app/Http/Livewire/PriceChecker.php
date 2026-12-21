@@ -12,7 +12,7 @@ use Throwable;
  */
 class PriceChecker extends Component
 {
-    /** Search text: GTIN/barcode, name, code, article or price. */
+    /** Last search: GTIN/barcode, name, code, article or price. The input field itself is emptied. */
     public $q = '';
 
     /** Ware chosen from the result list. */
@@ -34,9 +34,9 @@ class PriceChecker extends Component
         }
     }
 
-    public function search()
+    public function search($text)
     {
-        $this->q = trim((string) $this->q);
+        $this->q = trim((string) $text);
         $this->ware = 0;
     }
 

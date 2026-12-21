@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Http\Livewire\PriceChecker;
+use App\Services\Frontol\BarcodeTemplates;
 use App\Services\Frontol\FrontolConnection;
 use App\Services\Frontol\PriceRepository;
 use App\Support\ScaleBarcode;
@@ -14,7 +15,7 @@ class ScaleBarcodeTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config(['frontol.scale_weight_prefix' => '22', 'frontol.scale_count_prefix' => '23']);
+        config(['frontol.scale_prefixes' => [['prefix' => '22', 'name' => 'Weight'], ['prefix' => '23', 'name' => '']], 'frontol.price_decimals' => 2]);
     }
 
     /** Fake database holding one ware (id 7, price 20000) with the given barcode. */
@@ -58,7 +59,7 @@ class ScaleBarcodeTest extends TestCase
             $this->assertNull(ScaleBarcode::gtin($barcode), $barcode);
         }
 
-        config(['frontol.scale_weight_prefix' => '', 'frontol.scale_count_prefix' => '']);
+        config(['frontol.scale_prefixes' => []]);
         $this->assertNull(ScaleBarcode::gtin('2200123005254'));
     }
 
@@ -85,8 +86,7 @@ class ScaleBarcodeTest extends TestCase
         $this->fakeDb('00123');
 
         Livewire::test(PriceChecker::class)
-            ->set('q', '2200123005254')
-            ->call('search')
+            ->call('search', '2200123005254')
             ->assertSee('Cheese')
             ->assertSee('20 000.00')
             ->assertDontSee('0.525')
@@ -96,13 +96,34 @@ class ScaleBarcodeTest extends TestCase
     public function test_settings_show_and_validate_prefixes()
     {
         // Invalid input only: a valid post would overwrite the real settings file.
-        $this->get('/settings')->assertOk()->assertSee('name="scale_weight_prefix"', false)->assertSee('value="22"', false);
+        $this->get('/settings')->assertOk()->assertSee('name="scale_prefixes[1][prefix]"', false)->assertSee('value="22"', false);
 
-        $this->post('/settings', ['scale_weight_prefix' => '2', 'scale_count_prefix' => '2x'])
-            ->assertSessionHasErrors(['scale_weight_prefix', 'scale_count_prefix']);
-        $this->post('/settings', ['scale_weight_prefix' => '22', 'scale_count_prefix' => '22'])
-            ->assertSessionHasErrors('scale_count_prefix');
-        $this->post('/settings', ['scale_weight_prefix' => '', 'scale_count_prefix' => ''])
-            ->assertSessionDoesntHaveErrors(['scale_weight_prefix', 'scale_count_prefix']);
+        $this->post('/settings', ['scale_prefixes' => [['prefix' => '2'], ['prefix' => '2x']]])
+            ->assertSessionHasErrors(['scale_prefixes.0.prefix', 'scale_prefixes.1.prefix']);
+        $this->post('/settings', ['scale_prefixes' => [['prefix' => '22'], ['prefix' => '22']]])
+            ->assertSessionHasErrors('scale_prefixes.1.prefix');
+        $this->post('/settings', ['scale_prefixes' => [['prefix' => ''], ['prefix' => '']]])
+            ->assertSessionDoesntHaveErrors(['scale_prefixes.0.prefix', 'scale_prefixes.1.prefix']);
+    }
+
+    public function test_reads_prefixes_from_frontol_templates()
+    {
+        $db = new class([]) extends FrontolConnection {
+            public function select(string $sql, array $bindings = []): array
+            {
+                return [
+                    ['name' => 'Pieces', 'prefixbeg' => '25', 'prefixend' => '', 'length' => 13, 'deleted' => 0],
+                    ['name' => 'Weight', 'prefixbeg' => '20', 'prefixend' => '22', 'length' => 13, 'deleted' => null],
+                    ['name' => 'Old', 'prefixbeg' => '29', 'prefixend' => '29', 'length' => 13, 'deleted' => 1],
+                    ['name' => 'Long', 'prefixbeg' => '777', 'prefixend' => '777', 'length' => 18, 'deleted' => 0],
+                ];
+            }
+        };
+
+        $found = BarcodeTemplates::prefixes($db);
+
+        $this->assertSame(['20', '21', '22', '25'], array_column($found['prefixes'], 'prefix'));
+        $this->assertSame(['Weight', 'Weight', 'Weight', 'Pieces'], array_column($found['prefixes'], 'name'));
+        $this->assertSame(['Long (777)'], $found['skipped']);
     }
 }

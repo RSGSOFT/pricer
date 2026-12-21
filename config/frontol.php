@@ -10,7 +10,8 @@ return [
     | Prices are read straight from Frontol's MAIN.GDB. Use a read-only
     | Firebird user if you can: this app never writes to Frontol tables.
     |
-    | These values only fill storage/app/settings.sqlite on the first start.
+    | These values only fill the settings table (database/database.sqlite) on
+    | the first start.
     | After that, change settings on the /settings page.
     |
     | host      Firebird server host (the PC running FirebirdServer).
@@ -34,10 +35,9 @@ return [
     // Seconds after which the checker screen clears itself (0 = never).
     'clear_after' => (int) env('FRONTOL_CLEAR_AFTER', 15),
 
-    // Two-digit prefixes of 13-digit barcodes printed by scales (empty = off),
-    // see App\Support\ScaleBarcode.
-    'scale_weight_prefix' => (string) env('FRONTOL_SCALE_WEIGHT_PREFIX', ''),
-    'scale_count_prefix' => (string) env('FRONTOL_SCALE_COUNT_PREFIX', ''),
+    // Two-digit prefixes of 13-digit barcodes printed by scales, each
+    // ['prefix' => '22', 'name' => '...'], see App\Support\ScaleBarcode.
+    'scale_prefixes' => [],
 
     // Display language (uz, kaa, ru, en, kk, tg, zh) and color theme, see App\Support\Appearance.
     'locale' => env('FRONTOL_LOCALE', 'uz'),

@@ -107,11 +107,10 @@
         function root() { return document.getElementById('checker'); }
         function input() { return document.getElementById('q'); }
 
-        // Keep the scanner input focused; select its text so the next scan replaces it.
+        // Keep the scanner input focused.
         function focusInput() {
             var el = input();
             if (el && document.activeElement !== el) { el.focus(); }
-            if (el) { el.select(); }
         }
 
         // Clear the screen N seconds after the last scan or touch (0 = never).
@@ -137,6 +136,12 @@
             focusInput();
             restartTimer();
             Livewire.hook('message.processed', function () { focusInput(); restartTimer(); });
+        });
+
+        // The scan is on its way to the server: empty the field for the next one.
+        // Runs after Livewire's own submit handler has read the value.
+        document.addEventListener('submit', function (e) {
+            if (window.Livewire && e.target.contains(input())) { input().value = ''; }
         });
 
         document.addEventListener('keydown', function (e) {

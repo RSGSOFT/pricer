@@ -15,6 +15,11 @@
     .notice { padding: 12px 14px; border-radius: 8px; margin-bottom: 16px; max-width: 720px; }
     .notice.ok { background: var(--ok-bg); color: var(--ok); }
     .notice.bad { background: var(--bad-bg); color: var(--danger); word-break: break-word; }
+    .prefix-row { display: flex; gap: 8px; margin-bottom: 8px; }
+    .prefix-row input.p { width: 70px; min-width: 0; flex: none; text-align: center; }
+    .prefix-row input.n { flex: 1; min-width: 0; }
+    .prefix-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .fields .notice { margin: 10px 0 0; }
     .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
     .fields .theme { display: flex; align-items: center; gap: 5px; padding: 8px 10px; border: 2px solid; border-radius: 10px; cursor: pointer; position: relative; }
     .fields .theme input { position: absolute; width: 1px; opacity: 0; pointer-events: none; }
@@ -29,6 +34,9 @@
 <main>
     <h1 style="margin-bottom:16px">{{ __('ui.nav_settings') }}</h1>
 
+    @if(!$ready)
+        <div class="notice bad">{{ __('ui.migrate_needed') }}</div>
+    @endif
     @if(session('saved'))
         <div class="notice ok">{{ __('ui.settings_saved') }}</div>
     @endif
@@ -70,12 +78,21 @@
 
         <h2>{{ __('ui.scale_section') }}</h2>
         <div class="fields">
-            @foreach(['scale_weight_prefix', 'scale_count_prefix'] as $field)
-                <label for="{{ $field }}">{{ __('ui.' . $field) }}</label>
-                <input type="text" id="{{ $field }}" name="{{ $field }}" value="{{ old($field, $settings[$field]) }}"
-                       inputmode="numeric" pattern="[0-9]{2}" maxlength="2" autocomplete="off">
-            @endforeach
-            <div class="hint">{{ __('ui.scale_hint') }}</div>
+            <label>{{ __('ui.scale_prefixes') }}</label>
+            <div>
+                <div id="prefixes">
+                    @foreach(array_values(old('scale_prefixes', $settings['scale_prefixes'])) as $i => $row)
+                        @include('settings-prefix', ['i' => $i, 'row' => $row])
+                    @endforeach
+                </div>
+                <template id="prefix-row">@include('settings-prefix', ['i' => '__i__', 'row' => []])</template>
+                <div class="prefix-actions">
+                    <button type="button" class="secondary" id="add-prefix">+ {{ __('ui.scale_prefix') }}</button>
+                    <button type="submit" name="action" value="prefixes" class="secondary" data-ajax>{{ __('ui.prefixes_get') }}</button>
+                </div>
+                <div class="notice" data-result="prefixes" role="status" hidden></div>
+            </div>
+            <div class="hint" style="margin-top:0">{{ __('ui.scale_hint') }}</div>
         </div>
 
         <h2>{{ __('ui.display_section') }}</h2>
@@ -116,13 +133,66 @@
 
         <div class="actions">
             <button type="submit" name="action" value="save">{{ __('ui.save') }}</button>
-            <button type="submit" name="action" value="test" class="secondary">{{ __('ui.test_connection') }}</button>
+            <button type="submit" name="action" value="test" class="secondary" data-ajax>{{ __('ui.test_connection') }}</button>
         </div>
+        <div class="notice" data-result="test" role="status" style="margin:0 14px 14px" hidden></div>
     </form>
 
     <p class="small muted" style="max-width:720px">{{ __('ui.settings_note') }}</p>
 </main>
 <script>
+    (function () {
+        var form = document.querySelector('form.form');
+        var list = document.getElementById('prefixes');
+        var next = list.children.length;
+
+        function addRow(prefix, name) {
+            var box = document.createElement('div');
+            box.innerHTML = document.getElementById('prefix-row').innerHTML.replace(/__i__/g, next++);
+            var row = box.firstElementChild;
+            row.querySelector('.p').value = prefix;
+            row.querySelector('.n').value = name;
+            list.appendChild(row);
+            return row;
+        }
+
+        document.getElementById('add-prefix').addEventListener('click', function () {
+            addRow('', '').querySelector('.p').focus();
+        });
+        list.addEventListener('click', function (e) {
+            var button = e.target.closest('.remove');
+            if (button) { button.parentNode.remove(); }
+        });
+
+        // These buttons only ask the server; the form, with a typed password, stays as it is.
+        form.querySelectorAll('[data-ajax]').forEach(function (button) {
+            button.addEventListener('click', function (e) {
+                e.preventDefault();
+                if (!form.reportValidity()) { return; }
+                var data = new FormData(form);
+                data.set('action', button.value);
+                var result = form.querySelector('[data-result="' + button.value + '"]');
+                button.disabled = true;
+                fetch(form.getAttribute('action'), { method: 'POST', body: data, headers: { Accept: 'application/json' } })
+                    .then(function (r) { return r.json(); })
+                    .then(function (r) {
+                        if (r.ok && r.prefixes) {
+                            list.innerHTML = '';
+                            r.prefixes.forEach(function (p) { addRow(p.prefix, p.name); });
+                        }
+                        var errors = Object.keys(r.errors || {}).map(function (k) { return r.errors[k][0]; });
+                        return { ok: r.ok, message: errors.join(' ') || r.message };
+                    })
+                    .catch(function (e) { return { ok: false, message: String(e) }; })
+                    .then(function (r) {
+                        result.className = 'notice ' + (r.ok ? 'ok' : 'bad');
+                        result.textContent = r.message;
+                        result.hidden = false;
+                        button.disabled = false;
+                    });
+            });
+        });
+    })();
     document.querySelectorAll('.theme input').forEach(function (r) {
         r.addEventListener('change', function () {
             document.querySelectorAll('.theme').forEach(function (l) { l.classList.toggle('on', l.contains(r)); });

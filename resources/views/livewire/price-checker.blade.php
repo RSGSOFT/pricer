@@ -3,11 +3,11 @@
     <section class="hero">
         <div class="hero-inner">
             <h1>{{ __('ui.scan_title') }}</h1>
-            <form class="search" method="get" action="{{ route('home') }}" wire:submit.prevent="search">
+            <form class="search" method="get" action="{{ route('home') }}" wire:submit.prevent="search($event.target.q.value)">
                 <span class="icon" aria-hidden="true">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 5v14M7 5v14M11 5v14M14 5v14M18 5v14M21 5v14"/></svg>
                 </span>
-                <input type="text" name="q" id="q" wire:model.defer="q" placeholder="{{ __('ui.search_placeholder') }}" autocomplete="off" autofocus>
+                <input type="text" name="q" id="q" wire:ignore placeholder="{{ __('ui.search_placeholder') }}" autocomplete="off" autofocus>
                 <button type="submit">{{ __('ui.nav_check') }}</button>
             </form>
             <div class="chips"><span>{{ __('ui.chip_gtin') }}</span><span>{{ __('ui.chip_name') }}</span><span>{{ __('ui.chip_code') }}</span><span>{{ __('ui.chip_article') }}</span><span>{{ __('ui.chip_price') }}</span></div>

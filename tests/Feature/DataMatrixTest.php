@@ -13,6 +13,12 @@ class DataMatrixTest extends TestCase
 {
     private const WATER = "0104780000000017215abcDEF\"%12\x1d93Zz9+";
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config(['frontol.price_decimals' => 2]);
+    }
+
     /** Fake database with one ware stored under $stored; records every binding it receives. */
     private function fakeDb(string $stored): FrontolConnection
     {
@@ -73,8 +79,7 @@ class DataMatrixTest extends TestCase
         $db = $this->fakeDb('4780000000017');
 
         Livewire::test(PriceChecker::class)
-            ->set('q', self::WATER)
-            ->call('search')
+            ->call('search', self::WATER)
             ->assertSee('Water 1.5L')
             ->assertSee('5 000.00');
 

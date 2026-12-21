@@ -18,6 +18,11 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(FrontolConnection::class, function () {
             return new FrontolConnection(config('frontol'));
         });
+
+        // Connection with values typed on /settings that may not be saved yet.
+        $this->app->bind('frontol.connect', function ($app, array $with) {
+            return new FrontolConnection($with['config']);
+        });
     }
 
     /**
@@ -27,12 +32,23 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        // Settings live in SQLite, see SettingsStore. Tests must not touch the real file.
+        // Settings live in the database, see SettingsStore. Tests load them themselves.
         if (!$this->app->runningUnitTests()) {
+            $this->createSqliteFile();
             SettingsStore::applyToConfig();
         }
 
         // Display language chosen on /settings.
         $this->app->setLocale(\App\Support\Appearance::locale());
+    }
+
+    /** Laravel does not create the SQLite file itself, so even `migrate` would fail on a new PC. */
+    private function createSqliteFile()
+    {
+        $connection = config('database.connections.' . config('database.default'));
+
+        if (($connection['driver'] ?? '') === 'sqlite' && $connection['database'] !== ':memory:' && !file_exists($connection['database'])) {
+            @touch($connection['database']);
+        }
     }
 }

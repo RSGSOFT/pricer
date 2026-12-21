@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\Frontol\BarcodeTemplates;
 use App\Services\Frontol\FrontolConnection;
 use App\Services\Frontol\SettingsStore;
 use App\Support\Appearance;
@@ -18,7 +19,7 @@ class SettingsController extends Controller
     {
         return view('settings', [
             'settings' => config('frontol'),
-            'savedFile' => is_file(SettingsStore::path()),
+            'ready' => SettingsStore::ready(),
         ]);
     }
 
@@ -26,7 +27,22 @@ class SettingsController extends Controller
     {
         $values = $this->validated($request);
 
+        if ($request->input('action') !== 'test' && !SettingsStore::ready()) {
+            // The page itself shows the same message.
+            return $request->expectsJson()
+                ? response()->json(['ok' => false, 'message' => __('ui.migrate_needed')])
+                : back()->withInput($request->except('password'));
+        }
+
+        if ($request->input('action') === 'prefixes') {
+            return response()->json($this->readPrefixes($values));
+        }
+
         if ($request->input('action') === 'test') {
+            if ($request->expectsJson()) {
+                return response()->json($this->testConnection($values));
+            }
+
             $request->flashExcept('password');
 
             return back()->with('test', $this->testConnection($values));
@@ -50,8 +66,9 @@ class SettingsController extends Controller
             'currency' => 'nullable|string|max:20',
             'price_decimals' => 'required|integer|min:0|max:4',
             'clear_after' => 'required|integer|min:0|max:600',
-            'scale_weight_prefix' => 'nullable|digits:2',
-            'scale_count_prefix' => 'nullable|digits:2|different:scale_weight_prefix',
+            'scale_prefixes' => 'nullable|array|max:100',
+            'scale_prefixes.*.prefix' => 'nullable|digits:2|distinct',
+            'scale_prefixes.*.name' => 'nullable|string|max:100',
             'locale' => 'required|in:' . implode(',', array_keys(Appearance::LOCALES)),
             'theme' => 'required|in:' . implode(',', array_keys(Appearance::THEMES)),
         ], [
@@ -61,7 +78,7 @@ class SettingsController extends Controller
             'max' => __('ui.v_max'),
             'in' => __('ui.v_in'),
             'digits' => __('ui.v_digits'),
-            'different' => __('ui.v_different'),
+            'distinct' => __('ui.v_distinct'),
         ], [
             'host' => __('ui.host'),
             'port' => __('ui.port'),
@@ -73,8 +90,9 @@ class SettingsController extends Controller
             'currency' => __('ui.currency'),
             'price_decimals' => __('ui.price_decimals'),
             'clear_after' => __('ui.clear_after'),
-            'scale_weight_prefix' => __('ui.scale_weight_prefix'),
-            'scale_count_prefix' => __('ui.scale_count_prefix'),
+            'scale_prefixes' => __('ui.scale_section'),
+            'scale_prefixes.*.prefix' => __('ui.scale_prefix'),
+            'scale_prefixes.*.name' => __('ui.name'),
             'locale' => __('ui.language'),
             'theme' => __('ui.theme'),
         ]);
@@ -85,14 +103,46 @@ class SettingsController extends Controller
         }
         $data['password'] = (string) ($data['password'] ?? '');
         $data['currency'] = (string) ($data['currency'] ?? '');
-        $data['scale_weight_prefix'] = (string) ($data['scale_weight_prefix'] ?? '');
-        $data['scale_count_prefix'] = (string) ($data['scale_count_prefix'] ?? '');
+
+        // Rows without a prefix are dropped.
+        $prefixes = [];
+        foreach ($data['scale_prefixes'] ?? [] as $row) {
+            if (($row['prefix'] ?? '') !== '') {
+                $prefixes[] = ['prefix' => (string) $row['prefix'], 'name' => (string) ($row['name'] ?? '')];
+            }
+        }
+        $data['scale_prefixes'] = $prefixes;
+
         $data['port'] = (int) $data['port'];
         $data['per_page'] = (int) $data['per_page'];
         $data['price_decimals'] = (int) $data['price_decimals'];
         $data['clear_after'] = (int) $data['clear_after'];
 
         return $data;
+    }
+
+    /**
+     * Replace the stored prefixes with those of Frontol's barcode templates.
+     * If the database cannot be read or has none, the stored ones stay.
+     */
+    private function readPrefixes(array $values): array
+    {
+        try {
+            $found = BarcodeTemplates::prefixes(app()->make('frontol.connect', ['config' => $values]));
+            if ($found['prefixes']) {
+                SettingsStore::save(['scale_prefixes' => $found['prefixes']]);
+            }
+        } catch (Throwable $e) {
+            return ['ok' => false, 'message' => $e->getMessage()];
+        }
+
+        $count = count($found['prefixes']);
+        $message = $count ? __('ui.prefixes_found', ['count' => $count]) : __('ui.prefixes_none');
+        if ($found['skipped']) {
+            $message .= ' ' . __('ui.prefixes_skipped', ['names' => implode(', ', $found['skipped'])]);
+        }
+
+        return ['ok' => $count > 0, 'message' => $message, 'prefixes' => $found['prefixes']];
     }
 
     private function testConnection(array $values): array
