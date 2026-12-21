@@ -2,6 +2,7 @@
 
 namespace App\Services\Frontol;
 
+use App\Support\DataMatrix;
 use App\Support\ScaleBarcode;
 
 /**
@@ -77,7 +78,8 @@ class PriceRepository
     public function search(string $query, int $limit = 50): array
     {
         $query = trim($query);
-        if ($query === '') {
+        // A marking code names one item: findByBarcode() finds it by GTIN.
+        if ($query === '' || DataMatrix::isLong($query)) {
             return [];
         }
 
@@ -197,7 +199,8 @@ class PriceRepository
     /**
      * Look a ware up by scanned barcode (or code / article as a fallback)
      * and return it with the price for the matching aspect variant.
-     * A scale label that is not stored as is, is looked up by its 5-digit GTIN.
+     * A scale label or DataMatrix code that is not stored as is, is looked up
+     * by the GTIN inside it.
      */
     public function findByBarcode(string $barcode): ?array
     {
@@ -206,16 +209,21 @@ class PriceRepository
             return null;
         }
 
-        $match = $this->matchBarcode($barcode) ?? $this->findByCodeOrArticle($barcode);
+        $match = DataMatrix::isLong($barcode)
+            ? null
+            : $this->matchBarcode($barcode) ?? $this->findByCodeOrArticle($barcode);
 
         if (!$match) {
-            // Barcodes only: the 5 digits could equal another item's code.
-            $gtin = ScaleBarcode::gtin($barcode);
-            $match = $gtin !== null ? $this->matchBarcode($gtin) : null;
+            // Barcodes only: a scale label's 5 digits could equal another item's code.
+            foreach ($this->embeddedGtins($barcode) as $gtin) {
+                if ($match = $this->matchBarcode($gtin)) {
+                    $barcode = $gtin;
+                    break;
+                }
+            }
             if (!$match) {
                 return null;
             }
-            $barcode = $gtin;
         }
 
         $ware = $this->find((int) $match['wareid']);
@@ -245,6 +253,14 @@ class PriceRepository
         $ware['scanned_barcode'] = $barcode;
 
         return $ware;
+    }
+
+    /** GTINs held inside a scale label or a DataMatrix code. */
+    private function embeddedGtins(string $text): array
+    {
+        $gtin = ScaleBarcode::gtin($text);
+
+        return $gtin !== null ? [$gtin] : DataMatrix::gtins($text);
     }
 
     private function matchBarcode(string $barcode): ?array
@@ -388,20 +404,21 @@ class PriceRepository
 
         $search = trim((string) $search);
         if ($search !== '') {
-            $or = [
-                's.NAME CONTAINING ?',
-                's.MARK CONTAINING ?',
-                'EXISTS (SELECT 1 FROM BARCODE b WHERE b.WAREID = s.ID AND b.BARCODE = ? AND COALESCE(b.DELETED, 0) = 0)',
-            ];
-            array_push($bindings, $search, $search, $search);
+            $hasBarcode = 'EXISTS (SELECT 1 FROM BARCODE b WHERE b.WAREID = s.ID AND b.BARCODE = ? AND COALESCE(b.DELETED, 0) = 0)';
+            $or = [];
+
+            if (!DataMatrix::isLong($search)) {
+                $or = ['s.NAME CONTAINING ?', 's.MARK CONTAINING ?', $hasBarcode];
+                array_push($bindings, $search, $search, $search);
+            }
 
             if (ctype_digit($search) && strlen($search) <= 9) {
                 $or[] = 's.CODE = ?';
                 $bindings[] = (int) $search;
             }
 
-            if ($gtin = ScaleBarcode::gtin($search)) {
-                $or[] = 'EXISTS (SELECT 1 FROM BARCODE b WHERE b.WAREID = s.ID AND b.BARCODE = ? AND COALESCE(b.DELETED, 0) = 0)';
+            foreach ($this->embeddedGtins($search) as $gtin) {
+                $or[] = $hasBarcode;
                 $bindings[] = $gtin;
             }
 
