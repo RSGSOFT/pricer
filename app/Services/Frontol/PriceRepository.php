@@ -71,6 +71,12 @@ class PriceRepository
         FROM REMAIN r JOIN REMAIND d ON d.REMAINID = r.ID
         WHERE r.WAREID = s.ID AND COALESCE(r.DELETED, 0) = 0)';
 
+    /** Stock is only calculated when it is shown ("Show stock" on /settings). */
+    private function stockSql(string $sql): string
+    {
+        return config('frontol.show_qty') ? $sql : 'CAST(NULL AS INTEGER)';
+    }
+
     /**
      * Price-checker search over one free-text field: barcode/GTIN, code,
      * article, name or exact current price.
@@ -97,15 +103,16 @@ class PriceRepository
 
         $asPrice = str_replace([' ', ','], ['', '.'], $query);
         if (is_numeric($asPrice)) {
-            $or[] = self::CURRENT_PRICE_SQL . ' = ?';
-            $bindings[] = (float) $asPrice;
+            // PDO has no decimal type: send text and let Firebird convert it.
+            $or[] = self::CURRENT_PRICE_SQL . ' = CAST(CAST(? AS VARCHAR(40)) AS DOUBLE PRECISION)';
+            $bindings[] = $asPrice;
         }
 
         $rows = $this->db->select(
             'SELECT FIRST ' . (int) $limit . '
                 s.ID, s.CODE, s.MARK, s.NAME, s.FLAGS,
                 ' . self::CURRENT_PRICE_SQL . ' AS PRICE,
-                ' . self::WARE_STOCK_SQL . ' AS STOCK
+                ' . $this->stockSql(self::WARE_STOCK_SQL) . ' AS STOCK
              FROM SPRT s
              WHERE s.ISWARE = 1 AND COALESCE(s.DELETED, 0) = 0
                AND (' . implode(' OR ', $or) . ')
@@ -178,7 +185,7 @@ class PriceRepository
             'SELECT s.ID, s.CODE, s.MARK, s.NAME, s.TEXT, s.PARENTID, s.MINPRICE, s.FLAGS,
                 g.NAME AS GROUP_NAME,
                 ' . self::CURRENT_PRICE_SQL . ' AS PRICE,
-                ' . self::WARE_STOCK_SQL . ' AS STOCK
+                ' . $this->stockSql(self::WARE_STOCK_SQL) . ' AS STOCK
              FROM SPRT s
              LEFT JOIN SPRT g ON g.ID = s.PARENTID
              WHERE s.ID = ? AND s.ISWARE = 1',
@@ -304,9 +311,9 @@ class PriceRepository
         $remains = $this->db->select(
             'SELECT r.ID, r.ASPECTVALUE1ID, r.ASPECTVALUE2ID, r.ASPECTVALUE3ID,
                 r.ASPECTVALUE4ID, r.ASPECTVALUE5ID, r.ENTERPRISEID, r.USEREMAIN,
-                ' . self::REMAIN_STOCK_SQL . ' AS STOCK,
-                ' . self::REMAIN_INITIAL_SQL . ' AS INITIAL_QTY,
-                ' . self::REMAIN_SOLD_SQL . ' AS SOLD_QTY,
+                ' . $this->stockSql(self::REMAIN_STOCK_SQL) . ' AS STOCK,
+                ' . $this->stockSql(self::REMAIN_INITIAL_SQL) . ' AS INITIAL_QTY,
+                ' . $this->stockSql(self::REMAIN_SOLD_SQL) . ' AS SOLD_QTY,
                 a1.NAME AS A1, a2.NAME AS A2, a3.NAME AS A3, a4.NAME AS A4, a5.NAME AS A5
              FROM REMAIN r
              LEFT JOIN ASPVALUE a1 ON a1.ID = r.ASPECTVALUE1ID

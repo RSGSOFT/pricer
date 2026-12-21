@@ -20,6 +20,7 @@
     .prefix-row input.n { flex: 1; min-width: 0; }
     .prefix-actions { display: flex; flex-wrap: wrap; gap: 8px; }
     .fields .notice { margin: 10px 0 0; }
+    .fields input[type=checkbox] { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
     .themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
     .fields .theme { display: flex; align-items: center; gap: 5px; padding: 8px 10px; border: 2px solid; border-radius: 10px; cursor: pointer; position: relative; }
     .fields .theme input { position: absolute; width: 1px; opacity: 0; pointer-events: none; }
@@ -129,6 +130,12 @@
 
             <label for="clear_after">{{ __('ui.clear_after') }}</label>
             <input type="number" id="clear_after" name="clear_after" min="0" max="600" value="{{ old('clear_after', $settings['clear_after'] ?? 15) }}">
+
+            <label for="show_qty">{{ __('ui.show_qty') }}</label>
+            <div>
+                <input type="hidden" name="show_qty" value="0">
+                <input type="checkbox" id="show_qty" name="show_qty" value="1" @if(old('show_qty', $settings['show_qty'])) checked @endif>
+            </div>
         </div>
 
         <div class="actions">

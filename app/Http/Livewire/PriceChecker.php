@@ -85,6 +85,7 @@ class PriceChecker extends Component
             'results' => $results,
             'item' => $item,
             'error' => $error,
+            'showQty' => (bool) config('frontol.show_qty'),
             'clearAfter' => (int) config('frontol.clear_after', 15),
         ]);
     }

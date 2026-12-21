@@ -11,8 +11,8 @@ namespace App\Support;
  */
 class DataMatrix
 {
-    /** Longest text that may still be a plain barcode or article. */
-    private const MAX_PLAIN = 20;
+    /** Longest text that may still be a plain barcode or article; marking codes have 29 characters or more. */
+    private const MAX_PLAIN = 25;
 
     /** GTINs to look for, most likely first. Empty when the text is not a DataMatrix code. */
     public static function gtins(string $text): array

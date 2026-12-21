@@ -66,6 +66,7 @@ class SettingsController extends Controller
             'currency' => 'nullable|string|max:20',
             'price_decimals' => 'required|integer|min:0|max:4',
             'clear_after' => 'required|integer|min:0|max:600',
+            'show_qty' => 'nullable|boolean',
             'scale_prefixes' => 'nullable|array|max:100',
             'scale_prefixes.*.prefix' => 'nullable|digits:2|distinct',
             'scale_prefixes.*.name' => 'nullable|string|max:100',
@@ -90,6 +91,7 @@ class SettingsController extends Controller
             'currency' => __('ui.currency'),
             'price_decimals' => __('ui.price_decimals'),
             'clear_after' => __('ui.clear_after'),
+            'show_qty' => __('ui.show_qty'),
             'scale_prefixes' => __('ui.scale_section'),
             'scale_prefixes.*.prefix' => __('ui.scale_prefix'),
             'scale_prefixes.*.name' => __('ui.name'),
@@ -117,6 +119,7 @@ class SettingsController extends Controller
         $data['per_page'] = (int) $data['per_page'];
         $data['price_decimals'] = (int) $data['price_decimals'];
         $data['clear_after'] = (int) $data['clear_after'];
+        $data['show_qty'] = $request->boolean('show_qty');
 
         return $data;
     }

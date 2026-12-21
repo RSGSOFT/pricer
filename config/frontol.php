@@ -39,6 +39,9 @@ return [
     // ['prefix' => '22', 'name' => '...'], see App\Support\ScaleBarcode.
     'scale_prefixes' => [],
 
+    // Show stock on the checker. When off, stock is not queried either.
+    'show_qty' => (bool) env('FRONTOL_SHOW_QTY', true),
+
     // Display language (uz, kaa, ru, en, kk, tg, zh) and color theme, see App\Support\Appearance.
     'locale' => env('FRONTOL_LOCALE', 'uz'),
     'theme' => env('FRONTOL_THEME', 'ocean'),

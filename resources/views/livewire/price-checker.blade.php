@@ -27,7 +27,7 @@
                            wire:click.prevent="select({{ (int) $r['id'] }})" wire:key="r{{ $r['id'] }}">
                             <div>
                                 <div class="rn">{{ $r['name'] }}</div>
-                                <div class="rm">{{ __('ui.code_short') }} {{ $r['code'] }}@if($r['mark']) · {{ $r['mark'] }}@endif · {{ __('ui.stock_short') }} {{ \App\Support\Price::qty($r['stock']) }}</div>
+                                <div class="rm">{{ __('ui.code_short') }} {{ $r['code'] }}@if($r['mark']) · {{ $r['mark'] }}@endif @if($showQty) · {{ __('ui.stock_short') }} {{ \App\Support\Price::qty($r['stock']) }}@endif </div>
                             </div>
                             <div class="rp">{{ \App\Support\Price::format($r['price']) }}</div>
                         </a>
@@ -63,7 +63,7 @@
                     @endif
 
                     <div class="tiles">
-                        <div class="tile price">
+                        <div class="tile price" style="--chars:{{ mb_strlen(\App\Support\Price::format($item['price'])) }}">
                             <div class="label">{{ __('ui.price') }}</div>
                             <div class="value"><span class="num">{{ \App\Support\Price::format($item['price']) }}</span>
                                 <span class="unit">{{ \App\Support\Price::currency() }}{{ $weighted ? ' / ' . __('ui.unit_kg') : '' }}</span></div>
@@ -72,11 +72,13 @@
                                     {{ \App\Support\Price::format($item['price'] * $item['scanned_factor']) }}</div>
                             @endif
                         </div>
+                        @if($showQty)
                         <div class="tile stock {{ $stock > 0 ? '' : 'out' }}">
                             <div class="label">{{ __('ui.stock') }}</div>
                             <div class="value">{{ \App\Support\Price::qty($stock) }} <span class="unit">{{ $weighted ? __('ui.unit_kg') : __('ui.unit_pcs') }}</span></div>
                             <div class="sub">{{ $stock > 0 ? __('ui.in_stock') : __('ui.out_of_stock') }}</div>
                         </div>
+                        @endif
                     </div>
 
                     <div class="facts">
@@ -98,13 +100,13 @@
                         @if($variants)
                             <div class="section-title">{{ __('ui.variants') }}</div>
                             <table style="margin-bottom:22px">
-                                <thead><tr><th>{{ __('ui.variant') }}</th><th class="num">{{ __('ui.price') }}</th><th class="num">{{ __('ui.stock') }}</th></tr></thead>
+                                <thead><tr><th>{{ __('ui.variant') }}</th><th class="num">{{ __('ui.price') }}</th>@if($showQty)<th class="num">{{ __('ui.stock') }}</th>@endif</tr></thead>
                                 <tbody>
                                 @foreach($variants as $v)
                                     <tr>
                                         <td>{{ $v['label'] }}</td>
                                         <td class="num price">{{ \App\Support\Price::format($v['price']) }}</td>
-                                        <td class="num">{{ \App\Support\Price::qty($v['stock']) }}</td>
+                                        @if($showQty)<td class="num">{{ \App\Support\Price::qty($v['stock']) }}</td>@endif
                                     </tr>
                                 @endforeach
                                 </tbody>

@@ -61,7 +61,7 @@ class SettingsStoreTest extends TestCase
         $this->post('/settings', [
             'action' => 'save', 'host' => '127.0.0.1', 'port' => 3050, 'database' => 'D:\bases\MAIN.GDB',
             'username' => 'SYSDBA', 'password' => 'пароль', 'charset' => 'UTF8', 'per_page' => 50,
-            'currency' => 'сум', 'price_decimals' => 0, 'clear_after' => 15, 'locale' => 'ru', 'theme' => 'teal',
+            'currency' => 'сум', 'price_decimals' => 0, 'clear_after' => 15, 'show_qty' => '0', 'locale' => 'ru', 'theme' => 'teal',
             'scale_prefixes' => [['prefix' => '22', 'name' => 'Вес'], ['prefix' => '', 'name' => ''], ['prefix' => '25', 'name' => null]],
         ])->assertSessionHasNoErrors()->assertRedirect('/settings');
 
@@ -69,6 +69,7 @@ class SettingsStoreTest extends TestCase
         $this->assertSame('D:\bases\MAIN.GDB', config('frontol.database'));
         $this->assertSame('пароль', config('frontol.password'));
         $this->assertSame(0, config('frontol.price_decimals'));
+        $this->assertFalse(config('frontol.show_qty'));
         $this->assertSame([['prefix' => '22', 'name' => 'Вес'], ['prefix' => '25', 'name' => '']], config('frontol.scale_prefixes'));
         $this->assertDatabaseHas('settings', ['name' => 'locale', 'value' => '"ru"']);
         $this->assertDatabaseHas('scale_prefixes', ['prefix' => '22', 'name' => 'Вес']);

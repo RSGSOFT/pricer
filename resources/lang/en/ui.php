@@ -86,6 +86,7 @@ return [
     'price_decimals' => 'Price decimals',
     'per_page' => 'Rows per page',
     'clear_after' => 'Clear screen after, seconds (0 = never)',
+    'show_qty' => 'Show stock quantity',
     'save' => 'Save',
     'test_connection' => 'Test connection',
     'migrate_needed' => 'The settings tables do not exist yet, so nothing can be saved. Run “php artisan migrate” in the project folder.',

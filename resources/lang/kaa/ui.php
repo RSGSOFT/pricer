@@ -86,6 +86,7 @@ return [
     'price_decimals' => 'Bahadaǵı bólshek xanalar',
     'per_page' => 'Bettegi qatarlar',
     'clear_after' => 'Ekrandı tazalaw, sekund (0 = tazalamaw)',
+    'show_qty' => 'Qaldıqtı kórsetiw',
     'save' => 'Saqlaw',
     'test_connection' => 'Jalǵanıwdı tekseriw',
     'migrate_needed' => 'Sazlawlar kesteleri ele jaratılmaǵan, hesh nárse saqlanbaydı. Joybar papkasında «php artisan migrate» buyrıǵın orınlań.',

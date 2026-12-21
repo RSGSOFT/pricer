@@ -22,6 +22,7 @@ class ScaleBarcodeTest extends TestCase
     private function fakeDb(string $stored): void
     {
         $this->app->instance(FrontolConnection::class, new class($stored) extends FrontolConnection {
+            public $onSelect;
             private $stored;
 
             public function __construct(string $stored)
@@ -31,6 +32,9 @@ class ScaleBarcodeTest extends TestCase
 
             public function select(string $sql, array $bindings = []): array
             {
+                if ($this->onSelect) {
+                    ($this->onSelect)($sql);
+                }
                 if (strpos($sql, 'b.WAREID, b.ASPECTVALUE1ID') !== false) {
                     return $bindings === [$this->stored] ? [['wareid' => 7, 'factor' => 1]] : [];
                 }
@@ -91,6 +95,24 @@ class ScaleBarcodeTest extends TestCase
             ->assertSee('20 000.00')
             ->assertDontSee('0.525')
             ->assertDontSee('10 500.00');
+    }
+
+    public function test_stock_is_queried_and_shown_only_when_switched_on()
+    {
+        foreach ([true, false] as $on) {
+            config(['frontol.show_qty' => $on]);
+            $this->fakeDb('00123');
+            $sql = '';
+            $spy = app(FrontolConnection::class);
+            $spy->onSelect = function ($query) use (&$sql) {
+                $sql .= $query;
+            };
+
+            $page = Livewire::test(PriceChecker::class)->call('search', '2200123005254')->assertSee('Cheese');
+
+            $on ? $page->assertSeeHtml('tile stock') : $page->assertDontSeeHtml('tile stock');
+            $this->assertSame($on, strpos($sql, 'REMAIND') !== false);
+        }
     }
 
     public function test_settings_show_and_validate_prefixes()

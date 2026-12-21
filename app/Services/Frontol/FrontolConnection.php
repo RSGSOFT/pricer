@@ -62,7 +62,11 @@ class FrontolConnection
     public function select(string $sql, array $bindings = []): array
     {
         $stmt = $this->pdo()->prepare($sql);
-        $stmt->execute(array_map([$this, 'encodeIn'], $bindings));
+        foreach (array_values($bindings) as $i => $value) {
+            // execute($bindings) would send numbers as text, which Firebird 2.1 rejects.
+            $stmt->bindValue($i + 1, $this->encodeIn($value), is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $stmt->execute();
         $rows = $stmt->fetchAll();
         $stmt->closeCursor();
 

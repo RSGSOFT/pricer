@@ -50,11 +50,15 @@
     .tile .sub { font-size: 14px; opacity: .9; }
 
     /* The price is the hero of the screen. Sized by width and height so it fits 1024x768 without scrolling. */
-    .tile.price { background: linear-gradient(135deg, var(--price1), var(--price2)); color: var(--price-text); padding: clamp(14px, 2.2vh, 26px) clamp(18px, 2.5vw, 34px); box-shadow: 0 12px 30px rgba(0, 0, 0, .18); }
+    .tile.price { text-align: center; background: linear-gradient(135deg, var(--price1), var(--price2)); color: var(--price-text); padding: clamp(14px, 2.2vh, 26px) clamp(18px, 2.5vw, 34px); box-shadow: 0 12px 30px rgba(0, 0, 0, .18); }
     .tile.price .label { font-size: clamp(13px, 1.4vw, 17px); }
-    .tile.price .value { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: .25em; margin-top: 2px; }
-    .tile.price .num { font-size: clamp(56px, min(9vw, 15vh), 150px); letter-spacing: -.02em; white-space: nowrap; }
-    .tile.price .unit { font-size: clamp(22px, min(2.8vw, 4.5vh), 44px); }
+    .tile.price .value { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: .25em; margin-top: 2px; }
+    /* The second limit keeps a long price inside the tile: --side is the width taken by everything beside it. */
+    .layout { --side: 430px; } .layout.single { --side: 130px; }
+    @media (max-width: 1150px) { .layout { --side: 370px; } }
+    @media (max-width: 760px) { .layout, .layout.single { --side: 100px; } }
+    .tile.price .num { font-size: min(clamp(67px, min(10.8vw, 18vh), 180px), calc((100vw - var(--side)) / var(--chars) / .56)); letter-spacing: -.02em; white-space: nowrap; }
+    .tile.price .unit { font-size: clamp(26px, min(3.4vw, 5.4vh), 53px); }
     .tile.price .sub { font-size: clamp(15px, 1.6vw, 20px); margin-top: 4px; }
 
     .tile.stock { background: var(--ok-bg); color: var(--ok); display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
