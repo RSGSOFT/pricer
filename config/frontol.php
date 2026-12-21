@@ -42,6 +42,9 @@ return [
     // Show stock on the checker. When off, stock is not queried either.
     'show_qty' => (bool) env('FRONTOL_SHOW_QTY', true),
 
+    // Show the minimum price on the checker. When off, it is not queried either.
+    'show_min_price' => (bool) env('FRONTOL_SHOW_MIN_PRICE', false),
+
     // Display language (uz, kaa, ru, en, kk, tg, zh) and color theme, see App\Support\Appearance.
     'locale' => env('FRONTOL_LOCALE', 'uz'),
     'theme' => env('FRONTOL_THEME', 'ocean'),

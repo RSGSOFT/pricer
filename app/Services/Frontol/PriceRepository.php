@@ -182,7 +182,8 @@ class PriceRepository
     public function find(int $id): ?array
     {
         $ware = $this->db->selectOne(
-            'SELECT s.ID, s.CODE, s.MARK, s.NAME, s.TEXT, s.PARENTID, s.MINPRICE, s.FLAGS,
+            'SELECT s.ID, s.CODE, s.MARK, s.NAME, s.TEXT, s.PARENTID, s.FLAGS,
+                ' . (config('frontol.show_min_price') ? 's.MINPRICE,' : '') . '
                 g.NAME AS GROUP_NAME,
                 ' . self::CURRENT_PRICE_SQL . ' AS PRICE,
                 ' . $this->stockSql(self::WARE_STOCK_SQL) . ' AS STOCK

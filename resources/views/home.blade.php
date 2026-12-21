@@ -67,7 +67,7 @@
     .tile.stock .sub { margin-left: auto; font-size: 16px; font-weight: 600; }
     .tile.stock.out { background: var(--bad-bg); color: var(--bad); }
 
-    .facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+    .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
     @media (max-width: 560px) { .facts { grid-template-columns: 1fr; } }
     .fact { border: 1px solid var(--line); border-radius: 10px; padding: 8px 14px; }
     .fact .label { font-size: 12px; color: var(--muted); }

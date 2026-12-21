@@ -87,6 +87,7 @@ return [
     'per_page' => 'Sahifadagi qatorlar',
     'clear_after' => 'Ekranni tozalash, soniya (0 = tozalamaslik)',
     'show_qty' => 'Qoldiqni koʻrsatish',
+    'show_min_price' => 'Minimal narxni koʻrsatish',
     'save' => 'Saqlash',
     'test_connection' => 'Ulanishni tekshirish',
     'migrate_needed' => 'Sozlamalar jadvallari hali yaratilmagan, hech narsa saqlanmaydi. Loyiha papkasida «php artisan migrate» buyrugʻini bajaring.',

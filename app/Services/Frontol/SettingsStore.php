@@ -23,7 +23,7 @@ class SettingsStore
     public const KEYS = [
         'host', 'port', 'database', 'username', 'password', 'charset',
         'per_page', 'currency', 'price_decimals', 'clear_after', 'locale', 'theme',
-        'show_qty', 'scale_prefixes',
+        'show_qty', 'show_min_price', 'scale_prefixes',
     ];
 
     /** False until `php artisan migrate` has created the tables. */

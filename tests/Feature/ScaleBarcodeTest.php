@@ -115,6 +115,25 @@ class ScaleBarcodeTest extends TestCase
         }
     }
 
+    public function test_minimum_price_is_off_by_default_and_optional()
+    {
+        $this->assertFalse((require config_path('frontol.php'))['show_min_price']);
+
+        foreach ([true, false] as $on) {
+            config(['frontol.show_min_price' => $on]);
+            $this->fakeDb('00123');
+            $sql = '';
+            app(FrontolConnection::class)->onSelect = function ($query) use (&$sql) {
+                $sql .= $query;
+            };
+
+            $page = Livewire::test(PriceChecker::class)->call('search', '2200123005254')->assertSee('Cheese');
+
+            $on ? $page->assertSee(__('ui.min_price')) : $page->assertDontSee(__('ui.min_price'));
+            $this->assertSame($on, strpos($sql, 'MINPRICE') !== false);
+        }
+    }
+
     public function test_settings_show_and_validate_prefixes()
     {
         // Invalid input only: a valid post would overwrite the real settings file.

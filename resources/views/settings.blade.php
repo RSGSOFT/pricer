@@ -131,11 +131,13 @@
             <label for="clear_after">{{ __('ui.clear_after') }}</label>
             <input type="number" id="clear_after" name="clear_after" min="0" max="600" value="{{ old('clear_after', $settings['clear_after'] ?? 15) }}">
 
-            <label for="show_qty">{{ __('ui.show_qty') }}</label>
-            <div>
-                <input type="hidden" name="show_qty" value="0">
-                <input type="checkbox" id="show_qty" name="show_qty" value="1" @if(old('show_qty', $settings['show_qty'])) checked @endif>
-            </div>
+            @foreach(['show_qty', 'show_min_price'] as $field)
+                <label for="{{ $field }}">{{ __('ui.' . $field) }}</label>
+                <div>
+                    <input type="hidden" name="{{ $field }}" value="0">
+                    <input type="checkbox" id="{{ $field }}" name="{{ $field }}" value="1" @if(old($field, $settings[$field])) checked @endif>
+                </div>
+            @endforeach
         </div>
 
         <div class="actions">

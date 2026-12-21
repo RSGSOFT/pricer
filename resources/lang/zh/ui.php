@@ -87,6 +87,7 @@ return [
     'per_page' => '每页行数',
     'clear_after' => '自动清屏（秒，0 = 不清屏）',
     'show_qty' => '显示库存数量',
+    'show_min_price' => '显示最低价格',
     'save' => '保存',
     'test_connection' => '测试连接',
     'migrate_needed' => '设置表尚未创建，无法保存。请在项目文件夹中运行“php artisan migrate”。',

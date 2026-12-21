@@ -84,7 +84,9 @@
                     <div class="facts">
                         <div class="fact"><div class="label">{{ __('ui.code') }}</div><div class="value">{{ $item['code'] }}</div></div>
                         <div class="fact"><div class="label">{{ __('ui.article') }}</div><div class="value">{{ $item['mark'] ?: '—' }}</div></div>
+                        @if($showMinPrice)
                         <div class="fact"><div class="label">{{ __('ui.min_price') }}</div><div class="value">{{ \App\Support\Price::format($item['minprice']) }}</div></div>
+                        @endif
                     </div>
 
                     <div class="scroll">
