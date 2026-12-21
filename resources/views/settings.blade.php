@@ -68,6 +68,16 @@
             </select>
         </div>
 
+        <h2>{{ __('ui.scale_section') }}</h2>
+        <div class="fields">
+            @foreach(['scale_weight_prefix', 'scale_count_prefix'] as $field)
+                <label for="{{ $field }}">{{ __('ui.' . $field) }}</label>
+                <input type="text" id="{{ $field }}" name="{{ $field }}" value="{{ old($field, $settings[$field]) }}"
+                       inputmode="numeric" pattern="[0-9]{2}" maxlength="2" autocomplete="off">
+            @endforeach
+            <div class="hint">{{ __('ui.scale_hint') }}</div>
+        </div>
+
         <h2>{{ __('ui.display_section') }}</h2>
         <div class="fields">
             <label for="locale">{{ __('ui.language') }}</label>

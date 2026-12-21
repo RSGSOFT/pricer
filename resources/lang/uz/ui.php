@@ -70,6 +70,10 @@ return [
     'password_saved' => 'Saqlangan — oʻzgartirmaslik uchun boʻsh qoldiring',
     'password_unset' => 'Oʻrnatilmagan',
     'charset' => 'Ulanish kodirovkasi',
+    'scale_section' => 'Tarozi shtrixkodlari',
+    'scale_weight_prefix' => 'Vaznli tovar prefiksi',
+    'scale_count_prefix' => 'Donali tovar prefiksi',
+    'scale_hint' => '2 ta raqam. 13 xonali yorliqda prefiksdan keyingi 5 ta raqam — tovar GTIN kodi. Oʻchirish uchun boʻsh qoldiring.',
     'display_section' => 'Koʻrinish',
     'language' => 'Interfeys tili',
     'theme' => 'Rang sxemasi',
@@ -86,5 +90,7 @@ return [
     'v_min' => '«:attribute» juda kichik.',
     'v_max' => '«:attribute» juda katta.',
     'v_in' => '«:attribute» qiymati notoʻgʻri.',
+    'v_digits' => '«:attribute» aynan :digits ta raqam boʻlishi kerak.',
+    'v_different' => '«:attribute» va «:other» har xil boʻlishi kerak.',
     'base_price' => 'asosiy narx',
 ];

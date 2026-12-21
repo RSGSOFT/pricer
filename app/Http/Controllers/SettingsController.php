@@ -50,6 +50,8 @@ class SettingsController extends Controller
             'currency' => 'nullable|string|max:20',
             'price_decimals' => 'required|integer|min:0|max:4',
             'clear_after' => 'required|integer|min:0|max:600',
+            'scale_weight_prefix' => 'nullable|digits:2',
+            'scale_count_prefix' => 'nullable|digits:2|different:scale_weight_prefix',
             'locale' => 'required|in:' . implode(',', array_keys(Appearance::LOCALES)),
             'theme' => 'required|in:' . implode(',', array_keys(Appearance::THEMES)),
         ], [
@@ -58,6 +60,8 @@ class SettingsController extends Controller
             'min' => __('ui.v_min'),
             'max' => __('ui.v_max'),
             'in' => __('ui.v_in'),
+            'digits' => __('ui.v_digits'),
+            'different' => __('ui.v_different'),
         ], [
             'host' => __('ui.host'),
             'port' => __('ui.port'),
@@ -69,6 +73,8 @@ class SettingsController extends Controller
             'currency' => __('ui.currency'),
             'price_decimals' => __('ui.price_decimals'),
             'clear_after' => __('ui.clear_after'),
+            'scale_weight_prefix' => __('ui.scale_weight_prefix'),
+            'scale_count_prefix' => __('ui.scale_count_prefix'),
             'locale' => __('ui.language'),
             'theme' => __('ui.theme'),
         ]);
@@ -79,6 +85,8 @@ class SettingsController extends Controller
         }
         $data['password'] = (string) ($data['password'] ?? '');
         $data['currency'] = (string) ($data['currency'] ?? '');
+        $data['scale_weight_prefix'] = (string) ($data['scale_weight_prefix'] ?? '');
+        $data['scale_count_prefix'] = (string) ($data['scale_count_prefix'] ?? '');
         $data['port'] = (int) $data['port'];
         $data['per_page'] = (int) $data['per_page'];
         $data['price_decimals'] = (int) $data['price_decimals'];

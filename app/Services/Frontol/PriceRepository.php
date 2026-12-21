@@ -2,6 +2,8 @@
 
 namespace App\Services\Frontol;
 
+use App\Support\ScaleBarcode;
+
 /**
  * Read-only queries for wares and prices in the Frontol 6 database.
  *
@@ -195,6 +197,7 @@ class PriceRepository
     /**
      * Look a ware up by scanned barcode (or code / article as a fallback)
      * and return it with the price for the matching aspect variant.
+     * A scale label that is not stored as is, is looked up by its 5-digit GTIN.
      */
     public function findByBarcode(string $barcode): ?array
     {
@@ -203,20 +206,16 @@ class PriceRepository
             return null;
         }
 
-        $match = $this->db->selectOne(
-            'SELECT FIRST 1 b.WAREID, b.ASPECTVALUE1ID, b.ASPECTVALUE2ID, b.ASPECTVALUE3ID,
-                b.ASPECTVALUE4ID, b.ASPECTVALUE5ID, b.FACTOR
-             FROM BARCODE b
-             JOIN SPRT s ON s.ID = b.WAREID AND COALESCE(s.DELETED, 0) = 0
-             WHERE b.BARCODE = ? AND COALESCE(b.DELETED, 0) = 0',
-            [$barcode]
-        );
+        $match = $this->matchBarcode($barcode) ?? $this->findByCodeOrArticle($barcode);
 
         if (!$match) {
-            $match = $this->findByCodeOrArticle($barcode);
+            // Barcodes only: the 5 digits could equal another item's code.
+            $gtin = ScaleBarcode::gtin($barcode);
+            $match = $gtin !== null ? $this->matchBarcode($gtin) : null;
             if (!$match) {
                 return null;
             }
+            $barcode = $gtin;
         }
 
         $ware = $this->find((int) $match['wareid']);
@@ -246,6 +245,18 @@ class PriceRepository
         $ware['scanned_barcode'] = $barcode;
 
         return $ware;
+    }
+
+    private function matchBarcode(string $barcode): ?array
+    {
+        return $this->db->selectOne(
+            'SELECT FIRST 1 b.WAREID, b.ASPECTVALUE1ID, b.ASPECTVALUE2ID, b.ASPECTVALUE3ID,
+                b.ASPECTVALUE4ID, b.ASPECTVALUE5ID, b.FACTOR
+             FROM BARCODE b
+             JOIN SPRT s ON s.ID = b.WAREID AND COALESCE(s.DELETED, 0) = 0
+             WHERE b.BARCODE = ? AND COALESCE(b.DELETED, 0) = 0',
+            [$barcode]
+        );
     }
 
     private function findByCodeOrArticle(string $value): ?array
@@ -387,6 +398,11 @@ class PriceRepository
             if (ctype_digit($search) && strlen($search) <= 9) {
                 $or[] = 's.CODE = ?';
                 $bindings[] = (int) $search;
+            }
+
+            if ($gtin = ScaleBarcode::gtin($search)) {
+                $or[] = 'EXISTS (SELECT 1 FROM BARCODE b WHERE b.WAREID = s.ID AND b.BARCODE = ? AND COALESCE(b.DELETED, 0) = 0)';
+                $bindings[] = $gtin;
             }
 
             $where[] = '(' . implode(' OR ', $or) . ')';

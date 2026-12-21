@@ -31,6 +31,11 @@ return [
     // Seconds after which the checker screen clears itself (0 = never).
     'clear_after' => (int) env('FRONTOL_CLEAR_AFTER', 15),
 
+    // Two-digit prefixes of 13-digit barcodes printed by scales (empty = off),
+    // see App\Support\ScaleBarcode.
+    'scale_weight_prefix' => (string) env('FRONTOL_SCALE_WEIGHT_PREFIX', ''),
+    'scale_count_prefix' => (string) env('FRONTOL_SCALE_COUNT_PREFIX', ''),
+
     // Display language (uz, kaa, ru, en, kk, tg, zh) and color theme, see App\Support\Appearance.
     'locale' => env('FRONTOL_LOCALE', 'uz'),
     'theme' => env('FRONTOL_THEME', 'ocean'),

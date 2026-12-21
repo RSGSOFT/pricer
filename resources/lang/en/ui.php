@@ -70,6 +70,10 @@ return [
     'password_saved' => 'Saved — leave empty to keep it',
     'password_unset' => 'Not set',
     'charset' => 'Connection charset',
+    'scale_section' => 'Scale barcodes',
+    'scale_weight_prefix' => 'Weighed items prefix',
+    'scale_count_prefix' => 'Counted items prefix',
+    'scale_hint' => '2 digits. In a 13-digit label, the 5 digits after the prefix are the item GTIN. Leave empty to turn off.',
     'display_section' => 'Display',
     'language' => 'Interface language',
     'theme' => 'Color theme',
@@ -86,5 +90,7 @@ return [
     'v_min' => '“:attribute” is too small.',
     'v_max' => '“:attribute” is too large.',
     'v_in' => '“:attribute” has an invalid value.',
+    'v_digits' => '“:attribute” must be exactly :digits digits.',
+    'v_different' => '“:attribute” and “:other” must be different.',
     'base_price' => 'base price',
 ];

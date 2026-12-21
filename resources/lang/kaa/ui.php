@@ -70,6 +70,10 @@ return [
     'password_saved' => 'Saqlanǵan — ózgertpew ushın bos qaldırıń',
     'password_unset' => 'Ornatılmaǵan',
     'charset' => 'Jalǵanıw kodirovkası',
+    'scale_section' => 'Tárezi shtrixkodları',
+    'scale_weight_prefix' => 'Salmaqlı tovar prefiksi',
+    'scale_count_prefix' => 'Danalı tovar prefiksi',
+    'scale_hint' => '2 cifr. 13 cifrlı etiketkada prefiksten keyingi 5 cifr — tovar GTIN kodı. Óshiriw ushın bos qaldırıń.',
     'display_section' => 'Kórinis',
     'language' => 'Interfeys tili',
     'theme' => 'Reń sxeması',
@@ -86,5 +90,7 @@ return [
     'v_min' => '«:attribute» júdá kishi.',
     'v_max' => '«:attribute» júdá úlken.',
     'v_in' => '«:attribute» mánisi qáte.',
+    'v_digits' => '«:attribute» anıq :digits cifr bolıwı kerek.',
+    'v_different' => '«:attribute» hám «:other» hár qıylı bolıwı kerek.',
     'base_price' => 'tiykarǵı baha',
 ];

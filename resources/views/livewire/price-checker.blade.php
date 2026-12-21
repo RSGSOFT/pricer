@@ -89,7 +89,7 @@
                         <div class="section-title">{{ __('ui.barcodes') }}</div>
                         <div class="gtins" style="margin-bottom:22px">
                             @forelse($item['barcodes'] as $bc)
-                                <span class="gtin {{ $bc === $q ? 'hit' : '' }}">{{ $bc }}</span>
+                                <span class="gtin {{ $bc === ($item['scanned_barcode'] ?? $q) ? 'hit' : '' }}">{{ $bc }}</span>
                             @empty
                                 <span class="muted">{{ __('ui.no_barcodes') }}</span>
                             @endforelse

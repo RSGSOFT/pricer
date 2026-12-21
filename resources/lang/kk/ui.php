@@ -70,6 +70,10 @@ return [
     'password_saved' => 'Сақталған — өзгертпеу үшін бос қалдырыңыз',
     'password_unset' => 'Орнатылмаған',
     'charset' => 'Қосылым кодтауы',
+    'scale_section' => 'Таразы штрихкодтары',
+    'scale_weight_prefix' => 'Салмақты тауар префиксі',
+    'scale_count_prefix' => 'Даналы тауар префиксі',
+    'scale_hint' => '2 цифр. 13 таңбалы жапсырмада префикстен кейінгі 5 цифр — тауардың GTIN коды. Өшіру үшін бос қалдырыңыз.',
     'display_section' => 'Көрініс',
     'language' => 'Интерфейс тілі',
     'theme' => 'Түс схемасы',
@@ -86,5 +90,7 @@ return [
     'v_min' => '«:attribute» тым кіші.',
     'v_max' => '«:attribute» тым үлкен.',
     'v_in' => '«:attribute» мәні дұрыс емес.',
+    'v_digits' => '«:attribute» дәл :digits цифрдан тұруы керек.',
+    'v_different' => '«:attribute» және «:other» әртүрлі болуы керек.',
     'base_price' => 'негізгі баға',
 ];

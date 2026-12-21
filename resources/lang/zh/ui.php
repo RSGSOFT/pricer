@@ -70,6 +70,10 @@ return [
     'password_saved' => '已保存 — 留空则保持不变',
     'password_unset' => '未设置',
     'charset' => '连接字符集',
+    'scale_section' => '电子秤条码',
+    'scale_weight_prefix' => '称重商品前缀',
+    'scale_count_prefix' => '计件商品前缀',
+    'scale_hint' => '2 位数字。在 13 位标签条码中，前缀后的 5 位是商品 GTIN。留空则关闭。',
     'display_section' => '显示',
     'language' => '界面语言',
     'theme' => '配色方案',
@@ -86,5 +90,7 @@ return [
     'v_min' => '“:attribute”太小。',
     'v_max' => '“:attribute”太大。',
     'v_in' => '“:attribute”的值无效。',
+    'v_digits' => '“:attribute”必须是 :digits 位数字。',
+    'v_different' => '“:attribute”和“:other”不能相同。',
     'base_price' => '基础价格',
 ];
