@@ -83,7 +83,7 @@ return [
     'clear_after' => '自动清屏（秒，0 = 不清屏）',
     'save' => '保存',
     'test_connection' => '测试连接',
-    'settings_note' => '设置保存在 storage/app/settings.sqlite 文件中，并优先于 .env 中的 FRONTOL_* 值。此页面无需密码即可打开，请仅在局域网内使用本站点。',
+    'settings_note' => '所有设置都保存在 storage/app/settings.sqlite 文件中。此页面无需密码即可打开，请仅在局域网内使用本站点。',
     'test_ok' => '连接成功。数据库中的商品数量：:count。',
     'v_required' => '“:attribute”为必填项。',
     'v_integer' => '“:attribute”必须是整数。',

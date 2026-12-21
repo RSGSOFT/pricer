@@ -83,7 +83,7 @@ return [
     'clear_after' => 'Clear screen after, seconds (0 = never)',
     'save' => 'Save',
     'test_connection' => 'Test connection',
-    'settings_note' => 'Settings are saved to storage/app/settings.sqlite and override the FRONTOL_* values in .env. This page has no password, so keep the site on the local network only.',
+    'settings_note' => 'All settings are stored in storage/app/settings.sqlite. This page has no password, so keep the site on the local network only.',
     'test_ok' => 'Connected. Items in the database: :count.',
     'v_required' => '“:attribute” is required.',
     'v_integer' => '“:attribute” must be a whole number.',

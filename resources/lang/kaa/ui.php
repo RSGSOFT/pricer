@@ -83,7 +83,7 @@ return [
     'clear_after' => 'Ekrandı tazalaw, sekund (0 = tazalamaw)',
     'save' => 'Saqlaw',
     'test_connection' => 'Jalǵanıwdı tekseriw',
-    'settings_note' => 'Sazlawlar storage/app/settings.sqlite faylına saqlanadı hám .env degi FRONTOL_* mánislerinen ústin turadı. Bul bet parolsiz ashıladı, sonlıqtan saytty tek lokal tarmaqta paydalanıń.',
+    'settings_note' => 'Barlıq sazlawlar storage/app/settings.sqlite faylında saqlanadı. Bul bet parolsiz ashıladı, sonlıqtan saytty tek lokal tarmaqta paydalanıń.',
     'test_ok' => 'Jalǵanıw tabıslı. Bazadaǵı tovarlar sanı: :count.',
     'v_required' => '«:attribute» maydanı toltırılıwı shárt.',
     'v_integer' => '«:attribute» pútin san bolıwı kerek.',

@@ -10,6 +10,9 @@ return [
     | Prices are read straight from Frontol's MAIN.GDB. Use a read-only
     | Firebird user if you can: this app never writes to Frontol tables.
     |
+    | These values only fill storage/app/settings.sqlite on the first start.
+    | After that, change settings on the /settings page.
+    |
     | host      Firebird server host (the PC running FirebirdServer).
     | port      Firebird port, 3050 by default (RemoteServicePort).
     | database  Path to MAIN.GDB as the *server* sees it, e.g. C:\Frontol\DB\MAIN.GDB

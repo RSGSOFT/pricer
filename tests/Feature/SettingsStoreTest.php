@@ -41,6 +41,20 @@ class SettingsStoreTest extends TestCase
         $this->assertSame(['currency' => "so'm", 'port' => 3051, 'scale_weight_prefix' => '02'], $saved);
     }
 
+    public function test_first_start_copies_everything_and_sqlite_wins_afterwards()
+    {
+        config(['frontol.host' => '10.0.0.7']);
+        SettingsStore::applyToConfig();
+
+        $saved = SettingsStore::load();
+        $this->assertSame('10.0.0.7', $saved['host']);
+        $this->assertEmpty(array_diff(SettingsStore::KEYS, array_keys($saved)));
+
+        config(['frontol.host' => 'changed-in-env']);
+        SettingsStore::applyToConfig();
+        $this->assertSame('10.0.0.7', config('frontol.host'));
+    }
+
     public function test_settings_page_saves_to_sqlite()
     {
         $this->post('/settings', [

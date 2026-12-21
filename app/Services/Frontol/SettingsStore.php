@@ -6,9 +6,10 @@ use PDO;
 use Throwable;
 
 /**
- * Settings saved from the /settings page. They are stored in the SQLite file
- * storage/app/settings.sqlite (created on the first save) and override the
- * FRONTOL_* values from .env, so nobody has to edit .env by hand.
+ * All settings of the price checker, edited on the /settings page. They live in
+ * the SQLite file storage/app/settings.sqlite. It is created on the first start
+ * from config/frontol.php (FRONTOL_* in .env, or the defaults); after that .env
+ * is not used, except for a setting the file does not have yet.
  */
 class SettingsStore
 {
@@ -49,13 +50,17 @@ class SettingsStore
         $db->commit();
     }
 
-    /** Apply saved settings on top of config('frontol'). */
+    /** Load the settings into config('frontol'), first storing any that are missing. */
     public static function applyToConfig(): void
     {
         try {
             $saved = self::load();
+            $missing = array_diff_key(array_intersect_key(config('frontol', []), array_flip(self::KEYS)), $saved);
+            if ($missing) {
+                self::save($missing);
+            }
         } catch (Throwable $e) {
-            // Keep the site (and /settings) reachable on the .env values.
+            // Keep the site (and /settings) reachable on the default values.
             report($e);
 
             return;

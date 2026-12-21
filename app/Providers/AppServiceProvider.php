@@ -27,8 +27,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        // Values saved on /settings override FRONTOL_* from .env.
-        SettingsStore::applyToConfig();
+        // Settings live in SQLite, see SettingsStore. Tests must not touch the real file.
+        if (!$this->app->runningUnitTests()) {
+            SettingsStore::applyToConfig();
+        }
 
         // Display language chosen on /settings.
         $this->app->setLocale(\App\Support\Appearance::locale());

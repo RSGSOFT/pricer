@@ -36,7 +36,7 @@ class FrontolConnection
         }
 
         if (empty($this->config['database'])) {
-            throw new RuntimeException('FRONTOL_DB_DATABASE is not set in .env (path to MAIN.GDB).');
+            throw new RuntimeException('The path to MAIN.GDB is not set. Enter it on the /settings page.');
         }
 
         $dsn = sprintf(

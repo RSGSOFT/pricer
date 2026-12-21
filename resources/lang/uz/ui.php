@@ -83,7 +83,7 @@ return [
     'clear_after' => 'Ekranni tozalash, soniya (0 = tozalamaslik)',
     'save' => 'Saqlash',
     'test_connection' => 'Ulanishni tekshirish',
-    'settings_note' => 'Sozlamalar storage/app/settings.sqlite fayliga saqlanadi va .env dagi FRONTOL_* qiymatlaridan ustun turadi. Bu sahifa parolsiz ochiladi, shuning uchun saytni faqat lokal tarmoqda ishlating.',
+    'settings_note' => 'Barcha sozlamalar storage/app/settings.sqlite faylida saqlanadi. Bu sahifa parolsiz ochiladi, shuning uchun saytni faqat lokal tarmoqda ishlating.',
     'test_ok' => 'Ulanish muvaffaqiyatli. Bazadagi tovarlar soni: :count.',
     'v_required' => '«:attribute» maydoni toʻldirilishi shart.',
     'v_integer' => '«:attribute» butun son boʻlishi kerak.',
