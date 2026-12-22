@@ -40,7 +40,7 @@ return [
     'from_date' => '生效日期',
     'new_price' => '新价格',
     'not_found' => '未找到',
-    'not_found_text' => '没有与“:q”匹配的商品。',
+    'not_found_text' => '请重新扫描或咨询店员。',
     'found_n' => '找到 :count 件商品',
     'pick_one' => '请从列表中选择一项。',
     'ready' => '可以扫描',

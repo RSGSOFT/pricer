@@ -40,7 +40,7 @@ return [
     'from_date' => 'Sanadan',
     'new_price' => 'Yangi narx',
     'not_found' => 'Hech narsa topilmadi',
-    'not_found_text' => '«:q» boʻyicha mos keladigan tovar yoʻq.',
+    'not_found_text' => 'Qayta skanerlang yoki xodimga murojaat qiling.',
     'found_n' => ':count ta tovar topildi',
     'pick_one' => 'Roʻyxatdan birini tanlang.',
     'ready' => 'Skanerlashga tayyor',

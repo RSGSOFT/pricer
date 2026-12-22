@@ -133,10 +133,7 @@
                     </div>
                 </div>
             @elseif($q !== '' && !$results)
-                <div class="empty">
-                    <div class="big">{{ __('ui.not_found') }}</div>
-                    {{ __('ui.not_found_text', ['q' => $q]) }}
-                </div>
+                @include('livewire.not-found')
             @elseif($hasList)
                 <div class="empty">
                     <div class="big">{{ __('ui.found_n', ['count' => count($results)]) }}</div>

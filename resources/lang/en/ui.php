@@ -40,7 +40,7 @@ return [
     'from_date' => 'From',
     'new_price' => 'New price',
     'not_found' => 'Nothing found',
-    'not_found_text' => 'No item matches “:q”.',
+    'not_found_text' => 'Scan again or ask a staff member.',
     'found_n' => ':count items found',
     'pick_one' => 'Pick one from the list.',
     'ready' => 'Ready to scan',

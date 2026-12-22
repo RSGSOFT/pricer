@@ -79,6 +79,16 @@
 
     .empty { padding: 12vh 20px; text-align: center; color: var(--muted); font-size: 16px; }
     .empty .big { font-size: 26px; color: var(--text); font-weight: 700; margin-bottom: 6px; }
+
+    /* Nothing found: fills the panel and is readable from a distance, like the price tile. */
+    .not-found { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 20px; }
+    .not-found > :first-child { margin-top: auto; }
+    .not-found > :last-child { margin-bottom: auto; }
+    .nf-icon { flex: none; display: grid; place-items: center; width: clamp(88px, 20vh, 180px); height: clamp(88px, 20vh, 180px); border-radius: 50%; background: var(--bad-bg); color: var(--bad); }
+    .nf-icon svg { width: 56%; height: 56%; }
+    .nf-title { margin-top: 2.5vh; font-size: clamp(28px, min(4.4vw, 7vh), 64px); font-weight: 800; line-height: 1.15; }
+    .nf-query { margin-top: 2vh; max-width: 100%; padding: 6px 18px; border: 1px solid var(--line); border-radius: 10px; background: var(--soft); font-size: clamp(18px, min(2.4vw, 4vh), 32px); font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    .nf-text { margin-top: 2vh; color: var(--muted); font-size: clamp(16px, min(2vw, 3.4vh), 26px); }
 </style>
 @endpush
 

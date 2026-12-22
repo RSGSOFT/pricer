@@ -40,7 +40,7 @@ return [
     'from_date' => 'Sánesinen',
     'new_price' => 'Jańa baha',
     'not_found' => 'Hesh nárse tabılmadı',
-    'not_found_text' => '«:q» boyınsha sáykes tovar joq.',
+    'not_found_text' => 'Qayta skanerleń yamasa xızmetkerge múrájat etiń.',
     'found_n' => ':count tovar tabıldı',
     'pick_one' => 'Diziminen birewin tańlań.',
     'ready' => 'Skanerlewge tayın',
